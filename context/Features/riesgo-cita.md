@@ -1,7 +1,7 @@
 # Riesgo de la cita — pestaña "Riesgo de ausencia", card y marcas (US-07.02)
 
 **Estado:** ✅ Implementado (2026-12-02) · ⚠️ probado solo en el navegador con respuestas simuladas (backend en paralelo)
-**Rama:** `feature/fase6-ficha-riesgo` (sin commit) · es la **entrega 2** de la Fase 6
+**Rama:** `feature/fase6-ficha-riesgo` (`97f3f97`, sin release) · es la **entrega 2** de la Fase 6
 **Plan (backend, el contrato):** [`US/07.02-riesgo-cita.md`](../../../citia-backend/context/US/07.02-riesgo-cita.md) ·
 [ADR-14, enmienda E7](../../../citia-backend/context/Decisions/ADR-14.md#e7-dónde-se-ve-y-con-qué-palabras-p4-p5)
 **Código:** entidad `src/entities/riesgo/` · feature `src/features/riesgo-ausencia/` · card y marcas en

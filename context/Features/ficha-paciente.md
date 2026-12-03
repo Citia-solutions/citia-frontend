@@ -1,7 +1,7 @@
 # Ficha del paciente — US-08 reducida, corrección de un cierre y citas sin cerrar
 
 **Estado:** ✅ Implementado (2026-12-02) · ⚠️ probado solo en el navegador con respuestas simuladas (backend en paralelo)
-**Rama:** `feature/fase6-ficha-riesgo` (sin commit) · es la **entrega 1** de la Fase 6
+**Rama:** `feature/fase6-ficha-riesgo` (`b6bf759`, sin release) · es la **entrega 1** de la Fase 6
 **Plan (backend, el contrato):** [`US/08-ficha-paciente.md`](../../../citia-backend/context/US/08-ficha-paciente.md)
 **Feature:** `src/features/ver-ficha-paciente/` · página `src/pages/ficha-paciente/` · ruta `/pacientes/:id`
 (`fichaPaciente`) · cambios en `gestionar-cita` (voucher), `dashboard` y `entities/appointment`
