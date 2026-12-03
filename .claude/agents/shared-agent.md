@@ -62,7 +62,9 @@ src/entities/
 │                   # ui/ (AppointmentStatusBadge, AvisoSolapamiento)
 ├── recordatorio/   # api/recordatorioApi.ts (/citas/:id/recordatorios, GET /recordatorios/configuracion),
 │                   # model/ (types, presentacion), ui/RecordatorioEstadoBadge
-└── solicitud/      # api/solicitudApi.ts (/solicitudes?estado), model/ (types, useSolicitudesRecibidas)
+├── solicitud/      # api/solicitudApi.ts (/solicitudes?estado), model/ (types, useSolicitudesRecibidas)
+└── riesgo/         # US-07.02: api/riesgoApi.ts (/riesgo/citas?desde&hasta), model/ (types, presentacion,
+                    # rango, useRiesgoProximasCitas), ui/MarcaRiesgo. Riesgo de la CITA, nunca de la persona
     (cada slice expone su API pública en index.ts)
 
 src/app/

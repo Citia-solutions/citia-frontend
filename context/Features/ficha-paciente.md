@@ -72,7 +72,8 @@ Las rutas `/pacientes/:id` (GET) viven en el módulo `cita` del backend, no en `
 - Editar el contacto **desde la ficha**: se sigue editando desde el voucher (la ficha lo indica). El formulario
   vive en `gestionar-cita` y un feature no importa de otro; llevarlo a la ficha pide sacarlo a una capa común.
 - El historial de cambios de la cita (`GET /citas/:id/historial`, con `correccion`): el front no lo consume.
-- Riesgo de la cita (US-07.02, entrega 2).
+- Riesgo de la cita (US-07.02, entrega 2): ver [riesgo-cita](riesgo-cita.md). La marca no va en el historial
+  de la ficha.
 
 ## Pendientes
 

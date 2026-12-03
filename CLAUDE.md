@@ -20,7 +20,7 @@ Lo que existe hoy:
 | Ruta | Qué es | Auth |
 |------|--------|------|
 | `/login` | Login con clínica + correo + contraseña y "Mantener sesión iniciada". Sin Google OAuth ni recuperación de contraseña | No |
-| `/` | **Resumen** (dashboard): topbar con conteos y "+ Nueva cita", cuatro tarjetas con datos reales (citas hoy, próxima cita, próximos 7 días, solicitudes por responder), "Citas de hoy", "Citas por semana" y resumen de recordatorios | Sí |
+| `/` | **Resumen** (dashboard): topbar con conteos y "+ Nueva cita", cuatro tarjetas con datos reales (citas hoy, próxima cita, próximos 7 días, solicitudes por responder), "Citas de hoy", "Citas por semana" y resumen de recordatorios. Desde la Fase 6: *Citas pasadas sin cerrar* (US-08) y, en US-07.02, dos pestañas locales (*Resumen* y **Riesgo de ausencia**: citas por delante de hoy y mañana o 7 días con nivel, motivos y sugerencia), el card *Citas en riesgo* y la marca de riesgo medio / alto en "Citas de hoy". Siempre "citas en riesgo", nunca "pacientes con riesgo" | Sí |
 | `/agenda` | Agenda del profesional: semana + lista por rango, "Nueva cita" y voucher | Sí |
 | `/solicitudes` | Bandeja de solicitudes (aceptar / rechazar): las nuevas del enlace de agenda y, desde la Fase 3, los pedidos de otra hora del enlace del recordatorio ("Pide otra hora"; aceptar mueve la cita) y la pestaña Descartadas. Botón para copiar el enlace de agenda | Sí |
 | `/recordatorios` | Configuración de los recordatorios por correo (US-03) | Sí |
@@ -122,6 +122,7 @@ src/
 │   │                              # quién confirmó/canceló, "pidió otra hora", invalidar enlace,
 │   │                              # "Ver paciente" y corregir un cierre (US-08)
 │   ├── ver-ficha-paciente/        # ficha del paciente (US-08): GET /pacientes/:id y /pacientes/:id/citas
+│   ├── riesgo-ausencia/           # pestaña "Riesgo de ausencia" del Resumen (US-07.02)
 │   ├── bandeja-solicitudes/       # aceptar / rechazar solicitudes (nuevas y de otra hora)
 │   ├── compartir-enlace-agenda/   # copiar el enlace /agendar-cita/:tenantSlug
 │   ├── configurar-recordatorios/  # configuración de recordatorios por correo
@@ -131,7 +132,7 @@ src/
 │   ├── ver-suscripcion/           # Mi perfil, solo administrador: GET /organizacion/suscripcion
 │   ├── cambiar-contrasena/        # Mi perfil: PUT /usuarios/me/contrasena y reemplazo del token
 │   └── contactar-soporte/         # modal "Contactar soporte" (POST /soporte/mensajes): Mi perfil y sidebar
-├── entities/     # Entidades de negocio: session, appointment, recordatorio, solicitud
+├── entities/     # Entidades de negocio: session, appointment, recordatorio, solicitud, riesgo (US-07.02)
 └── shared/       # api (httpClient, errores de validación), config (bloques horarios, zona horaria,
                   # términos del paciente), lib (authToken, fecha, rut), ui (componentes Base*)
 ```
@@ -201,7 +202,7 @@ tienen `CLAUDE.md` propio: su contrato y sus decisiones están en `context/Featu
 | Agente         | Dominio                                                                    | Contexto                                      |
 |----------------|----------------------------------------------------------------------------|-----------------------------------------------|
 | `auth-agent`   | `src/features/auth/` (login y su contrato con la sesión)                   | `src/features/auth/CLAUDE.md`                 |
-| `ui-agent`     | `src/pages/`, `src/shared/ui/` y los features del panel y del flujo público: `dashboard`, `agenda`, `crear-cita`, `gestionar-cita`, `bandeja-solicitudes`, `compartir-enlace-agenda`, `configurar-recordatorios`, `ver-ficha-paciente`, y los de *Mi perfil*: `editar-perfil`, `ver-suscripcion`, `cambiar-contrasena`, `contactar-soporte` | `src/pages/CLAUDE.md` + `context/Features/<feature>.md` (los de *Mi perfil*, `perfil-cuenta.md`; `ver-ficha-paciente`, `ficha-paciente.md`) |
+| `ui-agent`     | `src/pages/`, `src/shared/ui/` y los features del panel y del flujo público: `dashboard`, `agenda`, `crear-cita`, `gestionar-cita`, `bandeja-solicitudes`, `compartir-enlace-agenda`, `configurar-recordatorios`, `ver-ficha-paciente`, `riesgo-ausencia`, y los de *Mi perfil*: `editar-perfil`, `ver-suscripcion`, `cambiar-contrasena`, `contactar-soporte` | `src/pages/CLAUDE.md` + `context/Features/<feature>.md` (los de *Mi perfil*, `perfil-cuenta.md`; `ver-ficha-paciente`, `ficha-paciente.md`; `riesgo-ausencia`, `riesgo-cita.md`) |
 | `shared-agent` | `src/shared/` (salvo `ui/`), `src/entities/` y `src/app/` (router, guard, providers, layouts, estilos), más `public/_redirects` y `.env.example` | `src/shared/CLAUDE.md` + `src/entities/CLAUDE.md` |
 
 Cada carpeta de `src/` tiene un solo dueño. Un cambio que cruza dominios (p. ej. un campo nuevo en una

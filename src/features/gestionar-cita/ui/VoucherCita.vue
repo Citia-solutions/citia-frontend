@@ -50,6 +50,10 @@
 // propia ficha). "Corregir cierre" (vista 'corregir') aparece en una cita
 // cerrada por asistencia SOLO si `accionesPermitidas` trae `corregirCierre`,
 // con el plazo de `corregibleHasta`; si el plazo ya venció, solo se dice.
+//
+// US-07.02: marca pequeña del riesgo de la cita (solo medio y alto) junto al
+// estado, cada vez que llega el detalle de una cita vigente que aún no empieza
+// (`useRiesgoCita`). Solo informa; si falla o el cálculo está apagado, no hay marca.
 import { computed, nextTick, onBeforeUnmount, ref, toRef, watch } from 'vue'
 import BaseAvatar from '@/shared/ui/BaseAvatar.vue'
 import BaseButton from '@/shared/ui/BaseButton.vue'
@@ -72,7 +76,9 @@ import {
   type AppointmentAction,
   type AppointmentStatus,
 } from '@/entities/appointment'
+import { MarcaRiesgo } from '@/entities/riesgo'
 import { invalidaVoucher } from '../model/mensajeDeError'
+import { useRiesgoCita } from '../model/useRiesgoCita'
 import { useDetalleCita } from '../model/useDetalleCita'
 import { useYaEmpezo } from '../model/useYaEmpezo'
 import { useSolicitudOtraHora } from '../model/useSolicitudOtraHora'
@@ -162,6 +168,15 @@ const {
   reset: resetSolicitudOtraHora,
   cargar: cargarSolicitudOtraHora,
 } = useSolicitudOtraHora()
+
+const { riesgo: riesgoCita, reset: resetRiesgo, cargar: cargarRiesgo } = useRiesgoCita()
+
+// Cada detalle nuevo (al abrir y tras cada acción) trae el estado fresco: el
+// riesgo se vuelve a pedir con él (confirmar o cancelar lo cambia).
+watch(detail, (d) => {
+  if (d) void cargarRiesgo(d)
+  else resetRiesgo()
+})
 
 /** Lo que se muestra: el detalle si ya llegó; si no, la fila. */
 const cita = computed<Appointment | null>(() => detail.value ?? props.appointment)
@@ -712,6 +727,7 @@ watch(
       resetDetalle()
       resetRecordatorios()
       resetSolicitudOtraHora()
+      resetRiesgo()
       document.addEventListener('keydown', onKeydown)
       await nextTick()
       closeBtn.value?.focus()
@@ -797,6 +813,11 @@ onBeforeUnmount(() => {
           <div class="voucher__patient">
             <BaseAvatar :name="cita.patientName" :size="44" />
             <span class="voucher__patient-name">{{ cita.patientName }}</span>
+            <MarcaRiesgo
+              v-if="riesgoCita && !notFound"
+              :nivel="riesgoCita.nivel"
+              :motivos="riesgoCita.motivos"
+            />
             <AppointmentStatusBadge :status="cita.status" />
           </div>
           <!-- US-08: ficha del paciente. Necesita el id del detalle. -->

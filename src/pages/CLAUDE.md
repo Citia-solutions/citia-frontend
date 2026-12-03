@@ -10,7 +10,9 @@ src/pages/
 │       └── AuthAside.vue    # Panel izquierdo: logo (BaseLogo), headline y lo que Citia hace hoy
 ├── dashboard/
 │   └── ui/
-│       ├── DashboardPage.vue    # Resumen: topbar, 4 tarjetas, citas de hoy, citas por semana, recordatorios
+│       ├── DashboardPage.vue    # Resumen: topbar y pestañas locales (US-07.02) "Resumen" (4 tarjetas, citas
+│       │                        # sin cerrar, citas de hoy, card de riesgo, citas por semana, recordatorios)
+│       │                        # y "Riesgo de ausencia" (features/riesgo-ausencia, montada al abrirla)
 │       └── DashboardTopbar.vue  # Título, subtítulo con conteos y "+ Nueva cita" (sin buscador ni campana)
 ├── agenda/
 │   └── ui/

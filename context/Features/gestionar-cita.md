@@ -307,6 +307,13 @@ Detalle completo en [ficha-paciente](ficha-paciente.md). En el voucher:
   acción no se puede deshacer"*; la nota de cita cerrada omite *"Ya no admite cambios."* mientras se puede
   corregir.
 
+## Cambios de US-07.02 — marca de riesgo (2026-12-02)
+
+Junto al estado, la marca *Riesgo medio* / *Riesgo alto* (`MarcaRiesgo` de `entities/riesgo`), solo en una cita
+vigente que aún no empieza. `model/useRiesgoCita.ts` pide `GET /riesgo/citas` con un rango de 1 minuto que
+contiene solo su inicio y filtra por `citaId`, cada vez que llega el detalle (al abrir y tras cada acción). Un
+fallo o el cálculo apagado: sin marca. Detalle en [riesgo-cita](riesgo-cita.md).
+
 ## Pendientes
 
 - **Prueba manual contra el backend real** (crear, cancelar, reagendar dentro de hoy y a otro día,

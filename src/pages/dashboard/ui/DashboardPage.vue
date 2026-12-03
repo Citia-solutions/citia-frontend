@@ -12,12 +12,20 @@
 // sobre "Citas de hoy": es un aviso (solo aparece si hay alguna) y cada fila
 // abre el mismo voucher, donde se marca Asistió / No asistió.
 //
+// US-07.02 (Fase 6): dos pestañas locales bajo el topbar, "Resumen" (lo de
+// siempre) y "Riesgo de ausencia" (`features/riesgo-ausencia`), con el mismo
+// patrón que Mi perfil: estado de la página, sin rutas hijas; la de riesgo se
+// monta la primera vez que se abre y después solo se oculta. El card "Citas en
+// riesgo" (columna lateral) abre esa pestaña. El riesgo de hoy y mañana
+// (`useRiesgoProximasCitas`, card y marcas de "Citas de hoy") se recarga con las
+// citas: al entrar, al volver el foco y tras un cambio desde el voucher.
+//
 // Todo lo que muestra es real (lote 2 de la limpieza previa al release): no
 // queda ninguna cifra de prueba.
 //
 // Si la cita recién creada se cruza con otras (ADR-11), el modal ya se cerró:
 // el aviso se muestra aquí, sobre el contenido, hasta que se descarte.
-import { onBeforeUnmount, onMounted, ref } from 'vue'
+import { nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import DashboardTopbar from './DashboardTopbar.vue'
 import {
@@ -25,6 +33,7 @@ import {
   CitasSinCerrar,
   RecordatoriosResumen,
   ResumenTarjetas,
+  RiesgoResumen,
   TodayAppointments,
   useCitasSinCerrar,
   useHistorialCitas,
@@ -32,6 +41,7 @@ import {
 } from '@/features/dashboard'
 import { ModalNuevaCita, type CitaCreada } from '@/features/crear-cita'
 import { VoucherCita } from '@/features/gestionar-cita'
+import { RiesgoAusencia } from '@/features/riesgo-ausencia'
 import {
   AvisoSolapamiento,
   solapamientosDe,
@@ -40,6 +50,7 @@ import {
   type Appointment,
 } from '@/entities/appointment'
 import { useSolicitudesRecibidas } from '@/entities/solicitud'
+import { useRiesgoProximasCitas } from '@/entities/riesgo'
 
 /** Mínimo entre refetches automáticos al volver el foco a la pestaña. */
 const REFETCH_MIN_MS = 30_000
@@ -48,6 +59,7 @@ const todayAppointments = useTodayAppointments()
 const proximasCitas = useProximasCitas()
 const historialCitas = useHistorialCitas()
 const citasSinCerrar = useCitasSinCerrar()
+const riesgoProximas = useRiesgoProximasCitas()
 const solicitudesRecibidas = useSolicitudesRecibidas()
 const router = useRouter()
 
@@ -57,6 +69,52 @@ function recargarCitas(): void {
   void proximasCitas.reload()
   void historialCitas.reload()
   void citasSinCerrar.reload()
+  // Confirmar, cancelar o reagendar cambia el riesgo de la cita.
+  void riesgoProximas.reload()
+  riesgoAusencia.value?.recargar()
+}
+
+// ---------------------------------------------------------------------------
+// Pestañas (US-07.02)
+// ---------------------------------------------------------------------------
+
+type Pestana = 'resumen' | 'riesgo'
+
+const PESTANAS: readonly { id: Pestana; etiqueta: string }[] = [
+  { id: 'resumen', etiqueta: 'Resumen' },
+  { id: 'riesgo', etiqueta: 'Riesgo de ausencia' },
+]
+
+const pestanaActiva = ref<Pestana>('resumen')
+/** La de riesgo se monta al abrirla por primera vez y después solo se oculta. */
+const riesgoVisitada = ref(false)
+const riesgoAusencia = ref<InstanceType<typeof RiesgoAusencia> | null>(null)
+
+function abrirPestana(pestana: Pestana): void {
+  pestanaActiva.value = pestana
+  if (pestana === 'riesgo') riesgoVisitada.value = true
+}
+
+/** "Ver detalle" del card: abre la pestaña y le pasa el foco. */
+async function verRiesgo(): Promise<void> {
+  abrirPestana('riesgo')
+  await nextTick()
+  document.getElementById('dashboard-tab-riesgo')?.focus()
+}
+
+/** Flechas, Inicio y Fin entre pestañas (patrón ARIA de tabs, como Mi perfil). */
+function onTabKeydown(e: KeyboardEvent, indice: number): void {
+  let destino: number
+  if (e.key === 'ArrowRight') destino = (indice + 1) % PESTANAS.length
+  else if (e.key === 'ArrowLeft') destino = (indice - 1 + PESTANAS.length) % PESTANAS.length
+  else if (e.key === 'Home') destino = 0
+  else if (e.key === 'End') destino = PESTANAS.length - 1
+  else return
+  e.preventDefault()
+  const siguiente = PESTANAS[destino]
+  if (!siguiente) return
+  abrirPestana(siguiente.id)
+  document.getElementById(`dashboard-tab-${siguiente.id}`)?.focus()
 }
 
 // Modal "Nueva cita" (lo abren el topbar y el estado vacío de la lista).
@@ -89,6 +147,7 @@ function alCambiarVisibilidad(): void {
     void proximasCitas.reloadIfStale(REFETCH_MIN_MS)
     void historialCitas.reloadIfStale(REFETCH_MIN_MS)
     void citasSinCerrar.reloadIfStale(REFETCH_MIN_MS)
+    void riesgoProximas.reloadIfStale(REFETCH_MIN_MS)
     // El conteo de solicitudes lo refresca `PanelLayout` al volver el foco.
   }
 }
@@ -116,22 +175,60 @@ onBeforeUnmount(() => {
       @dismiss="solapamientosCreada = []"
     />
 
-    <ResumenTarjetas @select="abrirVoucher" />
-
-    <div class="dashboard__grid">
-      <div class="dashboard__col-main">
-        <CitasSinCerrar @select="abrirVoucher" />
-        <TodayAppointments
-          @select="abrirVoucher"
-          @schedule="nuevaCitaAbierta = true"
-          @calendar="router.push({ name: 'agenda' })"
-        />
-      </div>
-      <div class="dashboard__col-side">
-        <CitasPorSemana />
-        <RecordatoriosResumen />
-      </div>
+    <div class="dashboard__tabs" role="tablist" aria-label="Secciones del Resumen">
+      <button
+        v-for="(tab, i) in PESTANAS"
+        :id="`dashboard-tab-${tab.id}`"
+        :key="tab.id"
+        type="button"
+        role="tab"
+        class="dashboard__tab"
+        :class="{ 'dashboard__tab--active': pestanaActiva === tab.id }"
+        :aria-selected="pestanaActiva === tab.id"
+        :aria-controls="`dashboard-panel-${tab.id}`"
+        :tabindex="pestanaActiva === tab.id ? 0 : -1"
+        @click="abrirPestana(tab.id)"
+        @keydown="onTabKeydown($event, i)"
+      >
+        {{ tab.etiqueta }}
+      </button>
     </div>
+
+    <section
+      v-show="pestanaActiva === 'resumen'"
+      id="dashboard-panel-resumen"
+      class="dashboard__panel"
+      role="tabpanel"
+      aria-labelledby="dashboard-tab-resumen"
+    >
+      <ResumenTarjetas @select="abrirVoucher" />
+
+      <div class="dashboard__grid">
+        <div class="dashboard__col-main">
+          <CitasSinCerrar @select="abrirVoucher" />
+          <TodayAppointments
+            @select="abrirVoucher"
+            @schedule="nuevaCitaAbierta = true"
+            @calendar="router.push({ name: 'agenda' })"
+          />
+        </div>
+        <div class="dashboard__col-side">
+          <RiesgoResumen @ver="verRiesgo" />
+          <CitasPorSemana />
+          <RecordatoriosResumen />
+        </div>
+      </div>
+    </section>
+
+    <section
+      v-show="pestanaActiva === 'riesgo'"
+      id="dashboard-panel-riesgo"
+      class="dashboard__panel"
+      role="tabpanel"
+      aria-labelledby="dashboard-tab-riesgo"
+    >
+      <RiesgoAusencia v-if="riesgoVisitada" ref="riesgoAusencia" @select="abrirVoucher" />
+    </section>
   </main>
 
   <ModalNuevaCita
@@ -157,6 +254,43 @@ onBeforeUnmount(() => {
   flex-direction: column;
   gap: 1.5rem;
 }
+.dashboard__tabs {
+  display: inline-flex;
+  align-self: flex-start;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+.dashboard__tab {
+  border: none;
+  background: transparent;
+  color: var(--color-text-muted);
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 600;
+  padding: 0.5rem 0.95rem;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+.dashboard__tab:hover {
+  color: var(--color-text);
+}
+.dashboard__tab--active {
+  background: var(--color-primary-soft);
+  color: var(--color-primary-strong);
+}
+.dashboard__tab:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 1px;
+}
+.dashboard__panel {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
 .dashboard__grid {
   display: grid;
   grid-template-columns: 2fr 1fr;
@@ -177,6 +311,13 @@ onBeforeUnmount(() => {
 @media (max-width: 560px) {
   .dashboard__main {
     padding: 1.25rem 1rem;
+  }
+  .dashboard__tabs {
+    align-self: stretch;
+  }
+  .dashboard__tab {
+    flex: 1;
+    padding: 0.5rem 0.4rem;
   }
 }
 </style>
