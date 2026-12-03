@@ -33,6 +33,12 @@ export type AppointmentAction =
   | 'asistencia'
   | 'inasistencia'
   | 'editar'
+  /**
+   * US-08 (Fase 6): corregir el desenlace de una cita cerrada (`asistio`,
+   * `no_asistio`, `ghosting`) dentro de los 7 días desde su primer cierre. Nunca
+   * sobre una cancelada.
+   */
+  | 'corregirCierre'
 
 /** Una cita tal como la muestra la lista del día (`GET /citas/hoy`). */
 export interface Appointment {
@@ -90,4 +96,12 @@ export interface AppointmentDetail extends Appointment {
   confirmedBy: AppointmentActor | null
   /** Quién la canceló (Fase 3). null si no está cancelada o si el campo no viene. */
   cancelledBy: AppointmentActor | null
+  /**
+   * US-08 (Fase 6): instante ISO hasta el que se puede corregir el cierre
+   * (`corregibleHasta`): primer cierre + 7 días. Solo en `asistio`, `no_asistio`
+   * y `ghosting`; viene aunque ya haya vencido. null si no aplica o si el
+   * backend todavía no manda el campo. Qué se ofrece lo decide
+   * `allowedActions` (`corregirCierre`), no esta fecha.
+   */
+  correctableUntil: string | null
 }

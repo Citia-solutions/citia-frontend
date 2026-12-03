@@ -3,6 +3,7 @@ import type {
   ActualizarContactoRequest,
   CancelarCitaRequest,
   CitaActualizada,
+  CorregirCierreRequest,
   PacienteActualizado,
   ReagendarCitaRequest,
   TransicionEstado,
@@ -51,6 +52,19 @@ export function cambiarEstadoCita(id: string, transicion: TransicionEstado): Pro
   return http.patch<CitaActualizada>(
     `/citas/${encodeURIComponent(id)}/${RUTA_TRANSICION[transicion]}`,
   )
+}
+
+/**
+ * PATCH /citas/:id/corregir-cierre — US-08 (Fase 6, DT-48). Cambia el
+ * desenlace de una cita cerrada (`asistio`, `no_asistio`, `ghosting`) dentro de
+ * los 7 días desde su primer cierre; queda como una fila nueva del historial.
+ * Responde `CitaResponseDto` sin `avisos` ni `accionesPermitidas` (se vuelve a
+ * pedir el detalle). 409 si venció el plazo (*"El cierre ya no se puede
+ * corregir: pasaron 7 días"*), si la cita no está cerrada (o está cancelada) o
+ * si el desenlace es el que ya tiene.
+ */
+export function corregirCierre(id: string, payload: CorregirCierreRequest): Promise<CitaActualizada> {
+  return http.patch<CitaActualizada>(`/citas/${encodeURIComponent(id)}/corregir-cierre`, payload)
 }
 
 /**

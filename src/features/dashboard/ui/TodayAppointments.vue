@@ -7,6 +7,9 @@
 // Canceladas ocultas por defecto (decisión del usuario, 2026-10-05; revierte
 // la recomendación de US-02.09 §4): al final de la lista, "Mostrar N
 // canceladas" las despliega, todavía tachadas. El conteo viene del mismo store.
+//
+// US-07.02: marca pequeña de riesgo (solo medio y alto) junto al estado, del
+// store `useRiesgoProximasCitas` (lo recarga la página). Sin cálculo, no hay marca.
 import { computed, ref } from 'vue'
 import BaseCard from '@/shared/ui/BaseCard.vue'
 import BaseAvatar from '@/shared/ui/BaseAvatar.vue'
@@ -17,6 +20,7 @@ import {
   useTodayAppointments,
   type Appointment,
 } from '@/entities/appointment'
+import { MarcaRiesgo, useRiesgoProximasCitas } from '@/entities/riesgo'
 
 const emit = defineEmits<{
   /** El profesional abrió una cita de la lista. */
@@ -28,6 +32,7 @@ const emit = defineEmits<{
 }>()
 
 const store = useTodayAppointments()
+const riesgo = useRiesgoProximasCitas()
 
 /** Singular/plural: plural(1, 'pendiente') → '1 pendiente'. */
 function plural(n: number, singular: string): string {
@@ -152,6 +157,10 @@ function rowLabel(appt: Appointment): string {
               <span class="appts__meta">{{ appt.type }} · {{ appt.durationMin }} min</span>
             </span>
             <span class="appts__actions">
+              <MarcaRiesgo
+                :nivel="riesgo.porCita.get(appt.id)?.nivel"
+                :motivos="riesgo.porCita.get(appt.id)?.motivos"
+              />
               <AppointmentStatusBadge :status="appt.status" />
               <span class="appts__row-action" aria-hidden="true">Ver cita</span>
             </span>

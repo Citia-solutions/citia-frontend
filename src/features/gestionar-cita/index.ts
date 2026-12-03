@@ -6,11 +6,14 @@
 // quién confirmó / canceló, la nota "El paciente pidió otra hora" e invalidar
 // el enlace del paciente. Desde US-07.01 (Fase 5), Asistió / No asistió sobre
 // una pendiente que ya empezó y "¿Quién lo pidió?" al cancelar y reagendar.
+// Desde US-08 (Fase 6), "Ver paciente" (enlace a la ficha) y "Corregir cierre"
+// dentro de los 7 días desde el primer cierre.
 export { default as VoucherCita } from './ui/VoucherCita.vue'
 export {
   reagendarCita,
   cancelarCita,
   cambiarEstadoCita,
+  corregirCierre,
   actualizarContactoPaciente,
   invalidarEnlacePaciente,
 } from './api/gestionarCitaApi'
@@ -20,6 +23,8 @@ export type {
   CancelarCitaRequest,
   PedidoPor,
   TransicionEstado,
+  Desenlace,
+  CorregirCierreRequest,
   ActualizarContactoRequest,
   PacienteActualizado,
 } from './model/types'

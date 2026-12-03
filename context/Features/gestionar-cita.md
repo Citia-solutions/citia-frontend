@@ -17,6 +17,9 @@ también sobre una **pendiente** que ya empezó (sin Confirmar), el backend exig
 *"¿Quién lo pidió?"* obligatoria al cancelar y reagendar — ver
 [Cambios de US-07.01](#cambios-de-us-0701--registro-de-hechos-2026-10-19). Lo que esa sección corrige
 manda sobre lo que dicen las secciones anteriores.
+**US-08, Fase 6 (2026-12-02, `feature/fase6-ficha-riesgo`, sin commit):** *"Ver paciente"* (enlace a la
+ficha) y *"Corregir cierre"* dentro de los 7 días desde el primer cierre — ver
+[Cambios de US-08](#cambios-de-us-08--ficha-y-corrección-de-un-cierre-2026-12-02).
 
 ---
 
@@ -288,6 +291,28 @@ mostrando *"Nueva hora: …"* mientras falta la respuesta. El dato no se muestra
 | *"…queda cerrada como «Sin respuesta»…"* (No asistió sobre una pendiente) | El estado de destino no es «No asistió»; sin el aviso, el badge sorprende |
 | *"El paciente no confirmó ni asistió."* (nota de `ghosting`) | Antes decía *"El paciente no confirmó esta cita."*, que ya no alcanza: ahora también lo marca el profesional |
 | *"Indica quién pidió el cambio."* | La pregunta es obligatoria |
+
+## Cambios de US-08 — ficha y corrección de un cierre (2026-12-02)
+
+Detalle completo en [ficha-paciente](ficha-paciente.md). En el voucher:
+
+- **"Ver paciente"** bajo el nombre, con el detalle cargado: `RouterLink` a `fichaPaciente` con
+  `paciente.id`. Prop nueva `verPaciente` (por defecto `true`); la ficha abre el voucher con `false`.
+- **"Corregir cierre"** (vista `corregir`, `ui/CorregirCierreForm.vue`, `model/useCorregirCierre.ts`): solo
+  si `accionesPermitidas` trae `corregirCierre`, con *"Puedes corregirlo hasta el …"* (`corregibleHasta`). El
+  desenlace que ya tiene la cita va deshabilitado y el otro marcado; motivo opcional ≤ 300. 409 del plazo:
+  su mensaje tal cual (`mensajeDeError` lo reconoce por *"El cierre ya no se puede corregir"*).
+- Plazo vencido (viene `corregibleHasta`, no la acción): *"El plazo para corregir este cierre venció el …"*.
+- Copy: Asistió / No asistió dicen *"Si te equivocas, puedes corregirlo durante 7 días."* en vez de *"Esta
+  acción no se puede deshacer"*; la nota de cita cerrada omite *"Ya no admite cambios."* mientras se puede
+  corregir.
+
+## Cambios de US-07.02 — marca de riesgo (2026-12-02)
+
+Junto al estado, la marca *Riesgo medio* / *Riesgo alto* (`MarcaRiesgo` de `entities/riesgo`), solo en una cita
+vigente que aún no empieza. `model/useRiesgoCita.ts` pide `GET /riesgo/citas` con un rango de 1 minuto que
+contiene solo su inicio y filtra por `citaId`, cada vez que llega el detalle (al abrir y tras cada acción). Un
+fallo o el cálculo apagado: sin marca. Detalle en [riesgo-cita](riesgo-cita.md).
 
 ## Pendientes
 
