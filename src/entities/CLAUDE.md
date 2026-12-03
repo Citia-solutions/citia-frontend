@@ -97,6 +97,9 @@ interface AuthUser {
   - Fase 3: `AppointmentDetail.confirmedBy` / `cancelledBy` (`AppointmentActor = 'paciente' |
     'profesional' | 'sistema'`), de `confirmadaPor` / `canceladaPor` de `GET /citas/:id`; `null` si no
     vienen (campos opcionales del DTO).
+  - US-08 (Fase 6): `'corregirCierre'` en `AppointmentAction`; `AppointmentDetail.correctableUntil`
+    (`corregibleHasta` de `GET /citas/:id`, `null` si no viene); `getUnclosedAppointments()`
+    (`GET /citas/sin-cerrar`, tope `MAX_UNCLOSED_APPOINTMENTS = 100`), que lee el Resumen.
 - `recordatorio/` — recordatorios por correo (US-03): tipos (`EstadoRecordatorio`, `MotivoRecordatorio`),
   `getRecordatoriosDeCita` (`/citas/:id/recordatorios`), `getConfiguracionRecordatorios` +
   `ConfiguracionRecordatoriosDto` (`GET /recordatorios/configuracion`, aquí desde el 2026-10-05 porque lo

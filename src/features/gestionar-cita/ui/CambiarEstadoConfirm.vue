@@ -60,7 +60,7 @@ const textos = computed<Textos>(() => {
       return {
         titulo: `¿Registrar que ${nombre} asistió?`,
         detalle: [
-          'La cita queda cerrada como «Asistió» y ya no admite cambios. Esta acción no se puede deshacer.',
+          'La cita queda cerrada como «Asistió». Si te equivocas, puedes corregirlo durante 7 días.',
           'Sus recordatorios pendientes se anulan.',
         ],
         boton: 'Sí, asistió',
@@ -71,8 +71,8 @@ const textos = computed<Textos>(() => {
         detalle: [
           // Pendiente → ghosting (US-07.01): no confirmó y no llegó.
           props.appointment.status === 'pendiente'
-            ? `El paciente no confirmó la cita y no llegó: queda cerrada como «${STATUS_LABEL.ghosting}» y ya no admite cambios. Esta acción no se puede deshacer.`
-            : `La cita queda cerrada como «${STATUS_LABEL.no_asistio}» y ya no admite cambios. Esta acción no se puede deshacer.`,
+            ? `El paciente no confirmó la cita y no llegó: queda cerrada como «${STATUS_LABEL.ghosting}». Si te equivocas, puedes corregirlo durante 7 días.`
+            : `La cita queda cerrada como «${STATUS_LABEL.no_asistio}». Si te equivocas, puedes corregirlo durante 7 días.`,
           'Sus recordatorios pendientes se anulan.',
         ],
         boton: 'Sí, no asistió',

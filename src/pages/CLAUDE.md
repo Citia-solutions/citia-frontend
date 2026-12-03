@@ -26,6 +26,10 @@ src/pages/
 │       └── PerfilPage.vue       # Mi perfil (US-10): pestañas locales + "Contactar soporte"; compone
 │                                # editar-perfil, compartir-enlace-agenda, ver-suscripcion,
 │                                # cambiar-contrasena y contactar-soporte
+├── ficha-paciente/
+│   └── ui/
+│       └── FichaPacientePage.vue # /pacientes/:id (US-08): compone ver-ficha-paciente y el voucher
+│                                # (sin "Ver paciente"); `changed` del voucher → recargar() de la ficha
 ├── agendar-cita/
 │   └── ui/
 │       └── AgendarCitaPage.vue  # Vista pública por secciones (flujo + stepper)

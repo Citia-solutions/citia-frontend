@@ -6,6 +6,7 @@ import { AgendaPage } from '@/pages/agenda'
 import { SolicitudesPage } from '@/pages/solicitudes'
 import { RecordatoriosPage } from '@/pages/recordatorios'
 import { PerfilPage } from '@/pages/perfil'
+import { FichaPacientePage } from '@/pages/ficha-paciente'
 import { AgendarCitaPage } from '@/pages/agendar-cita'
 import { CitaPacientePage } from '@/pages/cita-paciente'
 import { NoEncontradaPage } from '@/pages/no-encontrada'
@@ -74,6 +75,10 @@ const routes: RouteRecordRaw[] = [
       // Mi perfil (US-10): datos, suscripción (solo administrador), contraseña y
       // soporte. Las pestañas son estado local de la página, sin rutas hijas (F4).
       { path: 'perfil', name: 'perfil', component: PerfilPage },
+      // Ficha del paciente (US-08, Fase 6): se entra desde el voucher ("Ver
+      // paciente"); no hay lista de pacientes. Un id que no es UUID o de otra
+      // organización lo resuelve la página ("Paciente no encontrado").
+      { path: 'pacientes/:id', name: 'fichaPaciente', component: FichaPacientePage, props: true },
     ],
   },
   {

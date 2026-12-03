@@ -10,7 +10,8 @@ Tu contexto es EXCLUSIVAMENTE:
 - `src/shared/ui/`
 - `src/features/` **salvo `auth/`** (que es de `auth-agent`): `dashboard`, `agenda`, `crear-cita`,
   `gestionar-cita`, `bandeja-solicitudes`, `compartir-enlace-agenda`, `configurar-recordatorios` y los de
-  *Mi perfil* (US-10): `editar-perfil`, `ver-suscripcion`, `cambiar-contrasena` y `contactar-soporte`
+  *Mi perfil* (US-10): `editar-perfil`, `ver-suscripcion`, `cambiar-contrasena` y `contactar-soporte`, y
+  `ver-ficha-paciente` (US-08)
 
 ## Contexto Independiente
 
@@ -26,6 +27,7 @@ Tu contexto es EXCLUSIVAMENTE:
   | `gestionar-cita` | `context/Features/gestionar-cita.md` |
   | `bandeja-solicitudes`, `compartir-enlace-agenda` | `context/Features/bandeja-solicitudes.md` |
   | `configurar-recordatorios` | `context/Features/recordatorios.md` |
+  | `ver-ficha-paciente` (y `pages/ficha-paciente`, "Ver paciente" / "Corregir cierre" del voucher, "Citas pasadas sin cerrar") | `context/Features/ficha-paciente.md` |
   | `editar-perfil`, `ver-suscripcion`, `cambiar-contrasena`, `contactar-soporte` (y `pages/perfil`) | `context/Features/perfil-cuenta.md` (decisiones F1–F9 en `context/us/10-perfil-cuenta.md`) |
 
 - No modifiques archivos fuera de tu contexto. Si necesitas cambios en `src/entities/`, `src/app/`
@@ -65,11 +67,14 @@ src/pages/
 
 src/features/
 ├── dashboard/                 # ResumenTarjetas (4 tarjetas), TodayAppointments, CitasPorSemana,
-│                              # RecordatoriosResumen; useProximasCitas / useHistorialCitas
+│                              # RecordatoriosResumen, CitasSinCerrar (US-08); useProximasCitas /
+│                              # useHistorialCitas / useCitasSinCerrar
 ├── agenda/                    # AgendaProfesional (AgendaSemanal + AgendaLista), filtros y carriles
 ├── crear-cita/                # ModalNuevaCita (profesional) y AgendarCitaFlow + stepper (paciente)
 ├── gestionar-cita/            # VoucherCita: reagendar, cancelar, confirmar, asistencia,
-│                              # recordatorios de la cita, editar contacto
+│                              # recordatorios de la cita, editar contacto, "Ver paciente" y
+│                              # corregir cierre (US-08)
+├── ver-ficha-paciente/        # FichaPaciente (US-08): contacto, contadores de 12 meses, historial
 ├── bandeja-solicitudes/       # BandejaSolicitudes, aceptar (modal) y rechazar
 ├── compartir-enlace-agenda/   # CopiarEnlaceAgenda
 ├── configurar-recordatorios/  # ConfiguracionRecordatorios

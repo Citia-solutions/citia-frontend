@@ -8,6 +8,10 @@
 // (tarjeta 3) y últimas 6 semanas (gráfico). Los features siguen sin saber que
 // el dashboard existe. Mismo mecanismo que "Citas de hoy" (US-02.09).
 //
+// US-08 (Fase 6): "Citas pasadas sin cerrar" encabeza la columna principal,
+// sobre "Citas de hoy": es un aviso (solo aparece si hay alguna) y cada fila
+// abre el mismo voucher, donde se marca Asistió / No asistió.
+//
 // Todo lo que muestra es real (lote 2 de la limpieza previa al release): no
 // queda ninguna cifra de prueba.
 //
@@ -18,9 +22,11 @@ import { useRouter } from 'vue-router'
 import DashboardTopbar from './DashboardTopbar.vue'
 import {
   CitasPorSemana,
+  CitasSinCerrar,
   RecordatoriosResumen,
   ResumenTarjetas,
   TodayAppointments,
+  useCitasSinCerrar,
   useHistorialCitas,
   useProximasCitas,
 } from '@/features/dashboard'
@@ -41,14 +47,16 @@ const REFETCH_MIN_MS = 30_000
 const todayAppointments = useTodayAppointments()
 const proximasCitas = useProximasCitas()
 const historialCitas = useHistorialCitas()
+const citasSinCerrar = useCitasSinCerrar()
 const solicitudesRecibidas = useSolicitudesRecibidas()
 const router = useRouter()
 
-/** Las citas cambiaron (o pudieron cambiar): se vuelven a pedir los tres rangos. */
+/** Las citas cambiaron (o pudieron cambiar): se vuelven a pedir los tres rangos y las sin cerrar. */
 function recargarCitas(): void {
   void todayAppointments.reload()
   void proximasCitas.reload()
   void historialCitas.reload()
+  void citasSinCerrar.reload()
 }
 
 // Modal "Nueva cita" (lo abren el topbar y el estado vacío de la lista).
@@ -80,6 +88,7 @@ function alCambiarVisibilidad(): void {
     void todayAppointments.reloadIfStale(REFETCH_MIN_MS)
     void proximasCitas.reloadIfStale(REFETCH_MIN_MS)
     void historialCitas.reloadIfStale(REFETCH_MIN_MS)
+    void citasSinCerrar.reloadIfStale(REFETCH_MIN_MS)
     // El conteo de solicitudes lo refresca `PanelLayout` al volver el foco.
   }
 }
@@ -111,6 +120,7 @@ onBeforeUnmount(() => {
 
     <div class="dashboard__grid">
       <div class="dashboard__col-main">
+        <CitasSinCerrar @select="abrirVoucher" />
         <TodayAppointments
           @select="abrirVoucher"
           @schedule="nuevaCitaAbierta = true"
@@ -153,6 +163,7 @@ onBeforeUnmount(() => {
   gap: 1.5rem;
   align-items: start;
 }
+.dashboard__col-main,
 .dashboard__col-side {
   display: flex;
   flex-direction: column;

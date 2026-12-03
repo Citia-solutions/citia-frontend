@@ -44,6 +44,12 @@
 // paciente" (`confirmadaPor` / `canceladaPor` del detalle); la nota "El
 // paciente pidió otra hora" con enlace a la bandeja; y "Invalidar enlace del
 // paciente" (vista 'enlace') mientras la cita está vigente.
+//
+// US-08 (Fase 6): "Ver paciente" lleva a la ficha (`/pacientes/:id`) con el id
+// del detalle; la oculta `verPaciente = false` (el voucher abierto desde la
+// propia ficha). "Corregir cierre" (vista 'corregir') aparece en una cita
+// cerrada por asistencia SOLO si `accionesPermitidas` trae `corregirCierre`,
+// con el plazo de `corregibleHasta`; si el plazo ya venció, solo se dice.
 import { computed, nextTick, onBeforeUnmount, ref, toRef, watch } from 'vue'
 import BaseAvatar from '@/shared/ui/BaseAvatar.vue'
 import BaseButton from '@/shared/ui/BaseButton.vue'
@@ -90,6 +96,7 @@ import CancelarCitaConfirm from './CancelarCitaConfirm.vue'
 import CambiarEstadoConfirm from './CambiarEstadoConfirm.vue'
 import EditarContactoForm from './EditarContactoForm.vue'
 import InvalidarEnlaceConfirm from './InvalidarEnlaceConfirm.vue'
+import CorregirCierreForm from './CorregirCierreForm.vue'
 import RecordatoriosCita from './RecordatoriosCita.vue'
 
 const props = withDefaults(
@@ -102,8 +109,13 @@ const props = withDefaults(
      * cita del día. Desde la agenda por rango ese aviso no aplica.
      */
     listaDelDia?: boolean
+    /**
+     * US-08: muestra "Ver paciente" (enlace a la ficha). false cuando el voucher
+     * se abre desde la propia ficha del paciente.
+     */
+    verPaciente?: boolean
   }>(),
-  { isOpen: false, appointment: null, listaDelDia: true },
+  { isOpen: false, appointment: null, listaDelDia: true, verPaciente: true },
 )
 
 const emit = defineEmits<{
@@ -112,7 +124,7 @@ const emit = defineEmits<{
   changed: []
 }>()
 
-type Vista = 'detalle' | 'reagendar' | 'cancelar' | 'contacto' | 'estado' | 'enlace'
+type Vista = 'detalle' | 'reagendar' | 'cancelar' | 'contacto' | 'estado' | 'enlace' | 'corregir'
 interface Aviso {
   tipo: 'exito' | 'error'
   textos: string[]
@@ -167,7 +179,12 @@ const NOTA_TERMINAL: Partial<Record<AppointmentStatus, string>> = {
 }
 
 const esTerminal = computed(() => (cita.value ? isTerminalStatus(cita.value.status) : false))
-const notaTerminal = computed(() => (cita.value ? NOTA_TERMINAL[cita.value.status] ?? '' : ''))
+const notaTerminal = computed(() => {
+  if (!cita.value) return ''
+  const nota = NOTA_TERMINAL[cita.value.status] ?? ''
+  // Mientras se puede corregir el cierre (US-08), la cita todavía admite ese cambio.
+  return puedeCorregir.value ? nota : `${nota} Ya no admite cambios.`
+})
 
 const fechaLarga = computed(() =>
   cita.value ? capitalizar(formatearFechaLarga(new Date(cita.value.startsAt))) : '',
@@ -348,6 +365,62 @@ const textoEstado = computed(() => {
     ? 'La cita ya empezó y el paciente no la confirmó. ¿Vino?'
     : '¿El paciente vino a la cita?'
 })
+
+// ---------------------------------------------------------------------------
+// Corrección de un cierre (US-08, DT-48)
+// ---------------------------------------------------------------------------
+
+/** El backend declara `corregirCierre` (cerrada por asistencia y dentro del plazo). */
+const puedeCorregir = computed(() => !notFound.value && permitida('corregirCierre'))
+
+/** "martes, 9 de diciembre a las 18:30", en la zona de la clínica. */
+function momentoLargo(iso: string): string {
+  const d = new Date(iso)
+  return `${formatearFechaLarga(d)} a las ${horaEnClinica(d)}`
+}
+
+/** "Puedes corregirlo hasta el …" con `corregibleHasta`, o null si no vino. */
+const textoPlazo = computed<string | null>(() => {
+  const hasta = detail.value?.correctableUntil
+  return hasta ? `Puedes corregirlo hasta el ${momentoLargo(hasta)}.` : null
+})
+
+/**
+ * El plazo ya pasó: el detalle trae `corregibleHasta` pero no la acción. Solo
+ * se informa (el backend decide; la fecha viene aunque haya vencido).
+ */
+const textoPlazoVencido = computed<string | null>(() => {
+  const d = detail.value
+  if (!d || notFound.value || !d.correctableUntil || permitida('corregirCierre')) return null
+  if (d.status !== 'asistio' && d.status !== 'no_asistio' && d.status !== 'ghosting') return null
+  return `El plazo para corregir este cierre venció el ${momentoLargo(d.correctableUntil)}.`
+})
+
+/**
+ * Resultado de "Corregir cierre". Éxito: aviso con el estado de destino real
+ * (No asistió puede quedar como "Sin respuesta") y se recarga todo. 409 / 404:
+ * el mensaje (p. ej. el fijo del plazo vencido) y se recarga el detalle.
+ */
+async function alResultadoCorreccion(resultado: ResultadoAccion): Promise<void> {
+  enviando.value = false
+  if (resultado.ok) {
+    irA('detalle')
+    aviso.value = {
+      tipo: 'exito',
+      textos: [`Cierre corregido: la cita quedó como «${STATUS_LABEL[resultado.cita.estado]}».`],
+    }
+    emit('changed')
+    await cargarDetalle()
+    return
+  }
+  if (invalidaVoucher(resultado.status)) {
+    irA('detalle')
+    aviso.value = { tipo: 'error', textos: [resultado.mensaje] }
+    emit('changed')
+    await cargarDetalle()
+  }
+  // Los demás fallos (400, 401, red) los muestra la propia vista, que conserva lo elegido.
+}
 
 function abrirTransicion(t: TransicionEstado): void {
   if (enviando.value || !disponible(t)) return
@@ -726,6 +799,14 @@ onBeforeUnmount(() => {
             <span class="voucher__patient-name">{{ cita.patientName }}</span>
             <AppointmentStatusBadge :status="cita.status" />
           </div>
+          <!-- US-08: ficha del paciente. Necesita el id del detalle. -->
+          <RouterLink
+            v-if="verPaciente && detail && !notFound"
+            :to="{ name: 'fichaPaciente', params: { id: detail.patient.id } }"
+            class="voucher__ver-paciente"
+          >
+            Ver paciente
+          </RouterLink>
           <p v-if="textoActor" class="voucher__actor">{{ textoActor }}</p>
 
           <ul class="voucher__facts">
@@ -819,7 +900,22 @@ onBeforeUnmount(() => {
             </button>
           </section>
 
-          <p v-if="esTerminal" class="voucher__terminal">{{ notaTerminal }} Ya no admite cambios.</p>
+          <p v-if="esTerminal" class="voucher__terminal">{{ notaTerminal }}</p>
+
+          <!-- US-08: corregir el cierre dentro de los 7 días desde el primero. -->
+          <section v-if="puedeCorregir" class="voucher__estado" aria-labelledby="voucher-corregir">
+            <h3 id="voucher-corregir" class="voucher__section-title">Corregir cierre</h3>
+            <p class="voucher__estado-text">
+              ¿Se registró mal si el paciente vino?
+              <template v-if="textoPlazo">{{ textoPlazo }}</template>
+            </p>
+            <div class="voucher__estado-actions">
+              <BaseButton variant="outline" :block="false" @click="irA('corregir')">
+                Corregir cierre
+              </BaseButton>
+            </div>
+          </section>
+          <p v-else-if="textoPlazoVencido" class="voucher__muted">{{ textoPlazoVencido }}</p>
 
           <section v-if="mostrarEstado" class="voucher__estado" aria-labelledby="voucher-estado">
             <h3 id="voucher-estado" class="voucher__section-title">{{ tituloEstado }}</h3>
@@ -914,6 +1010,15 @@ onBeforeUnmount(() => {
           @back="irA('detalle')"
           @submitting="enviando = $event"
           @result="alGuardarContacto"
+        />
+
+        <CorregirCierreForm
+          v-else-if="vista === 'corregir'"
+          :appointment="cita"
+          :plazo="textoPlazo"
+          @back="irA('detalle')"
+          @submitting="enviando = $event"
+          @result="alResultadoCorreccion"
         />
 
         <InvalidarEnlaceConfirm
@@ -1045,6 +1150,21 @@ onBeforeUnmount(() => {
   font-weight: 600;
   text-align: right;
   color: var(--color-text-muted);
+}
+.voucher__ver-paciente {
+  align-self: flex-start;
+  margin-top: -0.4rem;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--color-primary);
+  text-decoration: none;
+}
+.voucher__ver-paciente:hover {
+  text-decoration: underline;
+}
+.voucher__ver-paciente:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
 }
 .voucher__otra-hora {
   display: flex;

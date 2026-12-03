@@ -68,6 +68,11 @@ export interface CitaDetalleDto {
    */
   confirmadaPor?: AppointmentActor | null
   canceladaPor?: AppointmentActor | null
+  /**
+   * US-08 (aditivo): fin del plazo para corregir el cierre (primer cierre + 7
+   * días), o null. Se tolera ausente (backend anterior a la Fase 6).
+   */
+  corregibleHasta?: string | null
 }
 
 // ---------------------------------------------------------------------------
@@ -118,6 +123,7 @@ export function toAppointmentDetail(dto: CitaDetalleDto): AppointmentDetail {
     allowedActions: dto.accionesPermitidas,
     confirmedBy: dto.confirmadaPor ?? null,
     cancelledBy: dto.canceladaPor ?? null,
+    correctableUntil: dto.corregibleHasta ?? null,
   }
 }
 
@@ -167,4 +173,21 @@ export async function getAppointmentsInRange(
 export async function getAppointment(id: string): Promise<AppointmentDetail> {
   const dto = await http.get<CitaDetalleDto>(`/citas/${encodeURIComponent(id)}`)
   return toAppointmentDetail(dto)
+}
+
+/**
+ * Tope de `GET /citas/sin-cerrar`: espejo a mano del límite del backend (mismo
+ * patrón que DTF-06). Si llegan tantas, la lista avisa que son las más recientes.
+ */
+export const MAX_UNCLOSED_APPOINTMENTS = 100
+
+/**
+ * GET /citas/sin-cerrar — US-08 (Fase 6): citas del profesional logueado que
+ * ya empezaron y siguen `pendiente` o `confirmada` (nadie marcó Asistió / No
+ * asistió). Sin límite hacia atrás, de la más reciente a la más antigua, hasta
+ * `MAX_UNCLOSED_APPOINTMENTS`. Mismo DTO que la agenda (`fecha` viene siempre).
+ */
+export async function getUnclosedAppointments(): Promise<AgendaAppointment[]> {
+  const dtos = await http.get<CitaAgendaDto[]>('/citas/sin-cerrar')
+  return dtos.map(toAgendaAppointment)
 }
