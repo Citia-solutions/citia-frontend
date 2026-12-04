@@ -28,6 +28,21 @@ export type TransicionEstado = Extract<AppointmentAction, 'confirmar' | 'asisten
  */
 export type PedidoPor = 'paciente' | 'profesional'
 
+/**
+ * Desenlace que elige el profesional al corregir un cierre (US-08, DT-48). "No
+ * asistió" significa eso; el estado real lo decide el backend: `no_asistio` si
+ * el primer cierre fue sobre una confirmada y `ghosting` ("Sin respuesta") si
+ * fue sobre una pendiente.
+ */
+export type Desenlace = 'asistio' | 'no_asistio'
+
+/** Cuerpo de `PATCH /citas/:id/corregir-cierre` (US-08). */
+export interface CorregirCierreRequest {
+  desenlace: Desenlace
+  /** Queda en el historial de la cita. Se omite si está vacío (≤ 300). */
+  motivo?: string
+}
+
 /** Cuerpo de `PATCH /citas/:id/reagendar`. */
 export interface ReagendarCitaRequest {
   /** Nuevo instante de inicio, ISO 8601 con zona explícita (DT-14). */

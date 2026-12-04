@@ -14,9 +14,23 @@ decisiones propias del front y sus pendientes. Misma convención que el backend.
 | [crear-cita](crear-cita.md) — modal "Nueva cita" del profesional; Fase 2: correo obligatorio · lote 2: bloques 07:00–21:00, la cita termina a más tardar a las 22:00 | ✅ Implementado y conectado · ⚠️ el cambio de Fase 2 sin prueba contra el backend | `feature/fase2-recordatorios` · lote 2 en `feature/frontend-prerelease`, sin commit |
 | [login-sesion](login-sesion.md) — login, sesión persistente (F5 / otra pestaña), 401 global, cerrar sesión y sidebar con datos reales · US-10: sesión refrescable (`updateUser`), token reemplazable (`replaceToken`), `isAdmin` y el 401 de un token viejo (F7) | ✅ Implementado · ⚠️ lo del lote 1 verificado solo con respuestas simuladas · lo de US-10, en el navegador contra el backend local | `feature/frontend-prerelease` · `a39dbdc` · US-10 en `feature/fase7-perfil-cuenta`, sin commit |
 | [perfil-cuenta](perfil-cuenta.md) — Fase 7, US-10: página *Mi perfil* `/perfil` (información personal, suscripción solo para el administrador, cambio de contraseña) y *Contactar soporte* desde la página y el sidebar | ✅ Implementado · verificado en el navegador contra el backend local · ⚠️ sin verificación en staging | `feature/fase7-perfil-cuenta` · sin commit |
+| [ficha-paciente](ficha-paciente.md) — Fase 6, US-08 reducida (entrega 1): ficha `/pacientes/:id` (contacto, dos contadores de 12 meses, historial paginado) desde *"Ver paciente"* del voucher · *"Corregir cierre"* en el voucher (7 días) · *"Citas pasadas sin cerrar"* en el Resumen | ✅ Implementado · ⚠️ solo con respuestas simuladas (backend en paralelo) | `feature/fase6-ficha-riesgo` · sin commit |
+| [riesgo-cita](riesgo-cita.md) — Fase 6, US-07.02 (entrega 2): pestaña *Riesgo de ausencia* en el Resumen (hoy y mañana o 7 días), card *Citas en riesgo* y marca de medio / alto en "Citas de hoy" y en el voucher | ✅ Implementado · ⚠️ solo con respuestas simuladas (backend en paralelo) | `feature/fase6-ficha-riesgo` · sin commit |
 | [responder-cita-paciente](responder-cita-paciente.md) — Fase 3, US-04 + US-02.07 v1: página pública `/cita#<token>` (confirmar, cancelar, pedir otra hora) · voucher: quién confirmó/canceló, "pidió otra hora", invalidar enlace · bandeja: "Pide otra hora", aceptar solo con fecha y hora, `descartada` | ✅ Implementado · ⚠️ solo con respuestas simuladas (backend en paralelo) | `feature/fase3-respuesta-paciente` · sin commit |
 
 ## Notas
+
+- **Fase 6 — US-08 reducida, entrega 1 (2026-12-02, `feature/fase6-ficha-riesgo`, sin commit):** plan en el
+  backend ([`US/08-ficha-paciente.md`](../../../citia-backend/context/US/08-ficha-paciente.md)). Ficha del paciente
+  (feature `ver-ficha-paciente`, página `ficha-paciente`), *"Ver paciente"* y *"Corregir cierre"* en el voucher
+  ([gestionar-cita](gestionar-cita.md#cambios-de-us-08--ficha-y-corrección-de-un-cierre-2026-12-02)) y *"Citas
+  pasadas sin cerrar"* en el Resumen ([dashboard-citas-del-dia](dashboard-citas-del-dia.md)). Sin notas ni lista de
+  pacientes. **Se despliega después del backend.**
+- **Fase 6 — US-07.02, riesgo de la cita, entrega 2 (2026-12-02, misma rama, sin commit):** [riesgo-cita](riesgo-cita.md).
+  Entidad nueva `riesgo`, feature `riesgo-ausencia` (pestaña del Resumen), card y marcas en el dashboard
+  ([dashboard-citas-del-dia](dashboard-citas-del-dia.md)) y marca en el voucher
+  ([gestionar-cita](gestionar-cita.md#cambios-de-us-0702--marca-de-riesgo-2026-12-02)). Vocabulario: "citas en
+  riesgo". **Se despliega después del backend.**
 
 - **US-11 — términos del paciente (2026-11-14, `feature/terminos-paciente`):** plan en
   [`us/11-terminos-paciente.md`](../us/11-terminos-paciente.md). Página pública `/terminos` con el texto de la 1.0

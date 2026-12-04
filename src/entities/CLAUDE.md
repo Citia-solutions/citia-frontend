@@ -3,7 +3,7 @@
 ## Propósito
 
 Entidades de negocio con su estado global: `session` (usuario autenticado), `appointment`,
-`recordatorio` y `solicitud` (ver "Otros slices").
+`recordatorio`, `solicitud` y `riesgo` (ver "Otros slices").
 
 ## Estructura de `session`
 
@@ -97,6 +97,9 @@ interface AuthUser {
   - Fase 3: `AppointmentDetail.confirmedBy` / `cancelledBy` (`AppointmentActor = 'paciente' |
     'profesional' | 'sistema'`), de `confirmadaPor` / `canceladaPor` de `GET /citas/:id`; `null` si no
     vienen (campos opcionales del DTO).
+  - US-08 (Fase 6): `'corregirCierre'` en `AppointmentAction`; `AppointmentDetail.correctableUntil`
+    (`corregibleHasta` de `GET /citas/:id`, `null` si no viene); `getUnclosedAppointments()`
+    (`GET /citas/sin-cerrar`, tope `MAX_UNCLOSED_APPOINTMENTS = 100`), que lee el Resumen.
 - `recordatorio/` — recordatorios por correo (US-03): tipos (`EstadoRecordatorio`, `MotivoRecordatorio`),
   `getRecordatoriosDeCita` (`/citas/:id/recordatorios`), `getConfiguracionRecordatorios` +
   `ConfiguracionRecordatoriosDto` (`GET /recordatorios/configuracion`, aquí desde el 2026-10-05 porque lo
@@ -112,6 +115,14 @@ interface AuthUser {
     null y `motivo` queda `''` si no hay. `getSolicitudes(estado, { citaOrigenId })` y
     `getSolicitudOtraHoraAbierta(citaId)` (la usa el voucher; filtra también en el front por tipo y cita).
     `EstadoCitaOrigen` repite los estados de `appointment` porque un slice de entidades no importa de otro.
+- `riesgo/` — US-07.02 (Fase 6): el riesgo de ausencia de cada **cita** futura, nunca de la persona
+  ("citas en riesgo"; ni en la interfaz ni en los nombres). `getRiesgoCitas(desde, hasta)` (`GET /riesgo/citas`,
+  ISO con zona, máx. `MAX_DIAS_RANGO_RIESGO = 8`; `{ activo, evaluadoEn, citas }` sin datos del paciente: se cruza
+  por `citaId`), `rangoDesdeHoy(dias)` (medianoches de la clínica y los días para `GET /citas`), textos de motivos y
+  sugerencias (`TEXTO_MOTIVO`, `TEXTO_SUGERENCIA`, `ETIQUETA_NIVEL`: bajo = "En orden"), `llevaMarca` (solo medio y
+  alto), `contarPorNivel` / `textoConteo`, el store `useRiesgoProximasCitas` (hoy y mañana: card y marcas del
+  Resumen; `activo` null hasta la primera respuesta) y `MarcaRiesgo`. Con `activo: false` no se muestra nada.
+  Nombra en español. No importa de `appointment` (los tipos de cita los cruza quien la usa).
 
 ## Reglas
 

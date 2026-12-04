@@ -22,6 +22,13 @@ export const PEDIDO_POR_REQUERIDO = 'Indica quién pidió el cambio.'
  */
 const AUN_NO_COMIENZA = 'La cita todavía no comienza'
 
+/**
+ * Comienzo del mensaje de `PlazoCorreccionVencidoError` (US-08, DT-48): 409 al
+ * corregir un cierre pasados 7 días desde el primero. Mensaje fijo del backend:
+ * *"El cierre ya no se puede corregir: pasaron 7 días"*.
+ */
+const PLAZO_CORRECCION_VENCIDO = 'El cierre ya no se puede corregir'
+
 /** Status HTTP del fallo, o null si no hubo respuesta (red). */
 export function statusDe(e: unknown): number | null {
   return e instanceof HttpError ? e.status : null
@@ -55,6 +62,8 @@ export function mensajeDeError(e: unknown): string {
       // reloj del equipo puede ir adelantado respecto del servidor.
       const delBackend = mensajeDelBackend(e)
       if (delBackend?.startsWith(AUN_NO_COMIENZA)) return delBackend
+      // Corrección de un cierre fuera de plazo (US-08): también va tal cual.
+      if (delBackend?.startsWith(PLAZO_CORRECCION_VENCIDO)) return delBackend
       return 'Esta cita cambió mientras la tenías abierta y ya no admite esta acción.'
     }
     default:
