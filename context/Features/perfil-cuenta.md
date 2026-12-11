@@ -1,8 +1,10 @@
 # Mi perfil — datos, suscripción, contraseña y soporte
 
-**Estado:** ✅ Implementado (2026-11-01) · verificado en el navegador contra el **backend local** · ⚠️ sin
-verificación manual en staging
-**Rama:** `feature/fase7-perfil-cuenta` (sale de `develop` = `2b63d31`) · sin commit
+**Estado:** ✅ **En producción** · verificado en el navegador contra el **backend local** (2026-11-01) · la
+verificación manual de la Fase 7 sigue pendiente (el backend la tiene como cierre pendiente) · *antes (2026-11-01):
+«✅ Implementado · ⚠️ sin verificación manual en staging»*
+**Rama:** `feature/fase7-perfil-cuenta` (sale de `develop` = `2b63d31`) · commits `e2d65d2`, `6483543` y `c813d56`,
+llevados a `main` con citia-frontend#17 · *antes: «sin commit»*
 **Origen:** US-10, Fase 7 (RF-04) — [plan del front](../us/10-perfil-cuenta.md), con las decisiones
 [F1–F9](../us/10-perfil-cuenta.md#decisiones-del-front)
 **Backend:** [`us10-perfil-cuenta.md`](../../../citia-backend/context/Features/us10-perfil-cuenta.md) ·
@@ -205,8 +207,8 @@ de *"Recibimos tu mensaje."* en vez de cerrarse solo. Lista completa en el
 
 | Qué | Nota |
 |-----|------|
-| **Verificación manual en staging** | Tras el merge a `develop`: puntos 2 a 6 de la [verificación manual mínima](../../../citia-backend/context/US/10-perfil-cuenta.md#verificación-manual-mínima) del backend, con dos navegadores para el corte de sesiones (detalle en el [plan](../us/10-perfil-cuenta.md#lo-que-falta)) |
-| **Commit, PR y release** | Todo sin commit. El release `develop` → `main` lleva además `2b63d31` (modal de confirmación al cerrar sesión, de otro autor), que está en `develop` y no en `main`: probarlo en staging y nombrarlo en el PR |
+| **Verificación manual** *(antes: «en staging»)* | Sigue pendiente; ya no en staging sino donde se haga el cierre de la Fase 7. Puntos 2 a 6 de la [verificación manual mínima](../../../citia-backend/context/US/10-perfil-cuenta.md#verificación-manual-mínima) del backend, con dos navegadores para el corte de sesiones (detalle en el [plan](../us/10-perfil-cuenta.md#lo-que-falta)) |
+| ~~**Commit, PR y release**~~ | ✅ **en producción** (citia-frontend#17). Con ese release salió también `2b63d31` (modal de confirmación al cerrar sesión, de otro autor) · *antes: «Todo sin commit. El release `develop` → `main` lleva además `2b63d31` […]: probarlo en staging y nombrarlo en el PR»* |
 | `chore` de `ENLACE_PUBLICO_LISTO` (F9) | El aviso del enlace de agenda dice que la página pública no limita envíos; el backend ya limita (DT-18 en producción desde la Fase 3) y tiene `trust proxy`. Revisar el texto o pasar la constante a `true`, fuera de esta rama |
 | Q19 resuelta → texto de soporte (F8) | Agregar *"Te responderemos a <correo>"* (el correo de la sesión) cuando haya casilla de soporte ([Q19](../../../citia-backend/context/PREGUNTAS-ABIERTAS.md#q19--casilla-de-soporte)). Mientras, en production los mensajes quedan `pendiente` |
 | Nombre del plan | *Plan piloto* es provisional ([Q18](../../../citia-backend/context/PREGUNTAS-ABIERTAS.md#q18--nombre-legible-del-plan-free)); el front muestra `planNombre` tal cual, así que cambiarlo es del backend |

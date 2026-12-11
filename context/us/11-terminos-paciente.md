@@ -3,10 +3,13 @@
 > Cumplimiento transversal (Ley 21.719), RNF-02. El paciente lee qué hace Citia con sus datos, lo acepta y queda la
 > prueba de qué versión aceptó y por dónde.
 
-**Estado:** 🔶 **Implementada en la rama** (2026-11-14, `feature/terminos-paciente`, sale de `origin/develop` =
-`c813d56`; commits `eb3fbcc` página, `dc01428` casillas, `9614634` tarjeta de `/cita`, `644a601` bandeja) ·
-`npm run build` en verde · el texto de `/terminos` comparado bloque por bloque con el del plan (ver
-[Verificación](#verificación)) · **falta** la revisión en el navegador, staging y el release.
+**Estado:** ✅ **En producción desde el 2026-11-16** (citia-frontend#21, a las 21:01, antes que el backend, como pide
+ADR-16 §10) y **verificada en production** entre el 2026-11-17 y el 2026-11-20 con la cuenta de prueba, según el
+backend ([us11 § Verificación en production](../../../citia-backend/context/Features/us11-terminos-paciente.md#verificación-en-production-2026-11-17--2026-11-20)).
+Implementada en `feature/terminos-paciente` (2026-11-14, sale de `origin/develop` = `c813d56`; commits `eb3fbcc` página,
+`dc01428` casillas, `9614634` tarjeta de `/cita`, `644a601` bandeja) · `npm run build` en verde · el texto de
+`/terminos` comparado bloque por bloque con el del plan (ver [Verificación](#verificación)). *Antes (2026-11-14): «🔶
+Implementada en la rama · falta la revisión en el navegador, staging y el release».*
 **Lado:** paciente (`/terminos`, formulario público, `/cita`) y panel (modal *Nueva cita*, bandeja)
 **Backend (contrato):** plan [`11-terminos-paciente.md`](../../../citia-backend/context/US/11-terminos-paciente.md)
 (`citia-backend/context/US/11-terminos-paciente.md`), secciones *El texto que se publica*, *Frontend* y *Aplicación y
@@ -105,7 +108,8 @@ API* · [ADR-16](../../../citia-backend/context/Decisions/ADR-16.md) (el porqué
   solo el marcado de Markdown y normalizando espacios: **55 de 55 bloques iguales** (42 de `/terminos`, incluida la
   línea del job G1 en el §2). La primera pasada encontró una coma faltante en la tarjeta (*«{profesional}, de
   {organizacion}, usa…»*), ya corregida.
-- **Sin probar en el navegador** (la revisión visual es del usuario): ver [Pendientes](#pendientes).
+- **Sin probar en el navegador** (la revisión visual es del usuario): ver [Pendientes](#pendientes). *(2026-12-07: las
+  tres vías se probaron en production entre el 2026-11-17 y el 2026-11-20, según el backend.)*
 
 ## Pendientes
 
@@ -113,5 +117,5 @@ API* · [ADR-16](../../../citia-backend/context/Decisions/ADR-16.md) (el porqué
 |-----|------|
 | Revisión en el navegador | `/terminos` (375 px y escritorio); la casilla del formulario (el enlace abre otra pestaña, no marca la casilla y lo escrito sigue); el modal *Nueva cita*; la tarjeta de `/cita` con `terminosPendientes: true` simulado (acciones habilitadas, «Acepto» la quita, 400 del mensaje fijo, 429) y sin el campo (no aparece); la bandeja con y sin `terminosVersion` |
 | `FECHA_TERMINOS_PACIENTE` | ✅ **2026-11-16**, el día real del release a production (citia-frontend#21, 21:01). Se había puesto 2026-11-15, la fecha prevista, y la página la mostró hasta esta corrección (`fix/terminos-fecha-16`). *Antes: «✅ 2026-11-15» y, antes, «Hoy 2026-11-14: se cambia al día del release a production».* |
-| Release | Frontend **primero**; el backend al menos 30 minutos después (ADR-16 §10) |
+| ~~Release~~ | ✅ frontend primero (citia-frontend#21, 2026-11-16, 21:01); el backend salió 21 minutos después, no 30 (ADR-16 §10) · *antes: «Frontend primero; el backend al menos 30 minutos después»* |
 | *«Copiar texto»* en el alta manual | Opcional; ver arriba |

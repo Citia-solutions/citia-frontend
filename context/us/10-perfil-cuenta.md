@@ -3,13 +3,15 @@
 > Fase 7 (RF-04). Pantalla nueva **Mi Perfil** (`/perfil`) y *Contactar soporte* desde cualquier pantalla
 > del panel.
 
-**Estado:** ✅ **Implementada y verificada en local** (2026-11-01, `feature/fase7-perfil-cuenta`, sale de
-`origin/develop` = `2b63d31`, sin commit) · `npm run build` en verde y **prueba manual en el navegador** contra
-el backend local (ver [Verificación](#verificación)) · docs de cierre hechos: feature
+**Estado:** ✅ **En producción** (citia-frontend#17) · implementada y verificada en local (2026-11-01,
+`feature/fase7-perfil-cuenta`, sale de `origin/develop` = `2b63d31`) · `npm run build` en verde y **prueba manual en
+el navegador** contra el backend local (ver [Verificación](#verificación)) · docs de cierre hechos: feature
 [perfil-cuenta](../Features/perfil-cuenta.md), [login-sesion](../Features/login-sesion.md),
 [DTF-06](../Deudas/DTF-06.md), [DTF-08](../Deudas/DTF-08.md) (nueva), `CLAUDE.md` y agentes · **falta** la
-verificación manual en staging (tras el merge a `develop`) y el release. El backend está **en producción desde
-el 2026-11-01** (backend PR #15, `cd659c1`), sin casilla de soporte todavía (Q19).
+verificación manual (el backend tiene la Fase 7 con el cierre pendiente de las pruebas manuales). El backend está
+**en producción desde el 2026-11-01** (backend PR #15, `cd659c1`); Q19 se respondió el 2026-11-14 y
+`SOPORTE_CORREO_DESTINO` está en production desde el 2026-11-17. *Antes (2026-11-01): «sin commit · falta la
+verificación manual en staging (tras el merge a `develop`) y el release · sin casilla de soporte todavía (Q19)».*
 **Lado:** panel (profesional y administrador)
 **Feature:** [perfil-cuenta](../Features/perfil-cuenta.md) (lo que quedó en el código)
 **Backend (contrato):** [plan US-10](https://github.com/Citia-solutions/citia-backend/blob/develop/context/US/10-perfil-cuenta.md)
@@ -283,7 +285,7 @@ soporte desde *Mi Perfil*.
 
 ### Lo que falta
 
-- **Verificación manual en staging** (después del merge a `develop`), puntos 2 a 6 de la
+- **Verificación manual** (pendiente; *antes: «en staging, después del merge a `develop`»*), puntos 2 a 6 de la
   [verificación manual mínima del backend](https://github.com/Citia-solutions/citia-backend/blob/develop/context/US/10-perfil-cuenta.md#verificación-manual-mínima):
   2. *Mi Perfil*: se ven los datos; cambiar el nombre lo cambia en el sidebar sin recargar; la especialidad se
      guarda y se borra; el correo y la organización no se pueden editar; el enlace se copia.
@@ -298,9 +300,9 @@ soporte desde *Mi Perfil*.
   6. *Suscripción*: visible para el administrador, con el nombre del plan y la fecha de alta. Hoy todo usuario
      es `ADMINISTRADOR` (no hay alta de profesionales, DT-07 del backend): la rama de un profesional (sin
      pestaña) solo se puede ver con un usuario cambiado a mano o con respuestas simuladas.
-- **Commit y PR** de esta rama a `develop` (hoy todo está sin commit).
-- **Release `develop` → `main`:** lleva además `2b63d31` (modal de confirmación al cerrar sesión, de otro
-  autor), que está en `develop` y no en `main` (riesgo 5): probarlo en staging y nombrarlo en el PR.
+- ~~**Commit y PR** de esta rama a `develop` (hoy todo está sin commit).~~ Hecho.
+- ~~**Release `develop` → `main`**~~ ✅ en producción (citia-frontend#17); llevó también `2b63d31` (modal de
+  confirmación al cerrar sesión, de otro autor; riesgo 5).
 
 ---
 

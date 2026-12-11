@@ -1,7 +1,10 @@
 # Riesgo de la cita — pestaña "Riesgo de ausencia", card y marcas (US-07.02)
 
-**Estado:** ✅ Implementado (2026-12-02) · ⚠️ probado solo en el navegador con respuestas simuladas (backend en paralelo)
-**Rama:** `feature/fase6-ficha-riesgo` (`97f3f97`, sin release) · es la **entrega 2** de la Fase 6
+**Estado:** ✅ **En producción desde el 2026-12-04** (`app.citiahealth.cl`) · probado contra el backend real en local
+(2026-12-02) y en production (2026-12-04); **en staging, no** · *antes (2026-12-02): «✅ Implementado · ⚠️ probado solo
+en el navegador con respuestas simuladas (backend en paralelo)»*
+**Rama:** `feature/fase6-ficha-riesgo` (`97f3f97`) → `develop` con #24 (`afdf1a7`, 2026-12-02) → `main` con #25
+(`d1188d4`, 2026-12-04) · fue la **entrega 2** de la Fase 6
 **Plan (backend, el contrato):** [`US/07.02-riesgo-cita.md`](../../../citia-backend/context/US/07.02-riesgo-cita.md) ·
 [ADR-14, enmienda E7](../../../citia-backend/context/Decisions/ADR-14.md#e7-dónde-se-ve-y-con-qué-palabras-p4-p5)
 **Código:** entidad `src/entities/riesgo/` · feature `src/features/riesgo-ausencia/` · card y marcas en
@@ -79,7 +82,36 @@ Niveles: *Riesgo alto*, *Riesgo medio* y, para bajo, *En orden*. Sin puntos ni p
 - Marca en la agenda (`/agenda`) y en el historial de la ficha: el usuario la pidió en "Citas de hoy" y en el voucher.
 - Acciones automáticas (US-07.03) y la calificación del paciente (US-07.04).
 
+## Release (2026-12-04)
+
+| Paso | Frontend | Backend |
+|---|---|---|
+| A `develop` (staging) | #24 (`afdf1a7`), 2026-12-03 02:32:13 UTC (2026-12-02, 23:32 de Chile) | citia-backend#27 (`1e2b982`), 02:31:56 UTC |
+| Staging | no se probó (estaba en el checklist) | ídem |
+| A `main` (production) | #25 (`d1188d4`), **2026-12-04 18:17:59 UTC**; Netlify desplegó `app.citiahealth.cl` | citia-backend#28 (`dddaba1`), **18:21:44 UTC**; el contenedor arrancó a las 18:23:15 UTC con las rutas nuevas |
+
+**Salió al revés:** el checklist decía *"se despliega después del backend"* y el frontend se mergeó primero. Durante
+**~5 minutos** (18:17:59 → 18:23:15 UTC; es una cota superior, porque Netlify publica poco después del merge) `GET
+/riesgo/citas` recibió 404 (la pestaña y el card, en error; el voucher, sin marca), y las rutas de la
+[ficha](ficha-paciente.md#release-2026-12-04) fallaron igual. La agenda y las citas existentes, sin impacto. Las
+lecciones (seguir el orden, probar staging y considerar un chequeo previo de rutas o un *feature flag* en el frontend)
+están en el backend: [us0702 § Incidente](../../../citia-backend/context/Features/us0702-riesgo-cita.md#incidente-el-frontend-salió-primero).
+
+## Verificación
+
+- **Local (2026-12-02),** contra el backend de la rama y `citia_dev`: alto (5 puntos), medio (2) y bajos, bien.
+- **Production (2026-12-04),** con la cuenta de prueba (no la del piloto): una cita de ese día sin confirmar, a menos
+  de 3 h, salió *Riesgo medio* y el card dijo *"Hoy: 1 medio"*; una cita del día siguiente, reagendada 2 veces a pedido
+  del paciente, pasó a *Riesgo alto* cuando su recordatorio rebotó, con la sugerencia *"Considera llamar o hacer
+  sobrecupo"*. Consola del navegador sin errores.
+- **Staging:** no se probó.
+
+Detalle en el backend: [us0702 § Verificación manual](../../../citia-backend/context/Features/us0702-riesgo-cita.md#verificación-manual).
+Las **pruebas de etapas de ausencia** del 2026-12-07 se documentan allí.
+
 ## Pendientes
 
-- Prueba contra el backend local y en staging (verificación manual del plan: una cita para dentro de 2 h sin
-  confirmar aparece *medio*; confirmarla la pasa a *en orden*). **Se despliega después del backend.**
+- ~~Prueba contra el backend local y en staging (verificación manual del plan: una cita para dentro de 2 h sin
+  confirmar aparece *medio*; confirmarla la pasa a *en orden*). **Se despliega después del backend.**~~ Hecha en local
+  y en production (2026-12-02 y 2026-12-04); staging quedó sin probar y el release salió antes que el backend
+  ([arriba](#release-2026-12-04)).
