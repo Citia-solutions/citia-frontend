@@ -1,7 +1,9 @@
 # Gestionar cita — voucher con reagendar, cancelar, confirmar y asistencia
 
-**Estado:** ✅ Implementado y conectado (2026-09-24) · ⚠️ sin prueba manual contra el backend real
-**Rama:** `feature/us02-voucher-dashboard` (sin commit)
+**Estado:** ✅ **En producción** · usado contra el backend real en production (las pruebas manuales de US-07.01, el
+2026-11-01, y la verificación de la Fase 6, el 2026-12-04, se hicieron desde el voucher) · *antes (2026-09-24): «✅
+Implementado y conectado · ⚠️ sin prueba manual contra el backend real»*
+**Rama:** `feature/us02-voucher-dashboard` · *antes: «(sin commit)»*
 **Origen:** subtarea **US-02.08** de US-02 — [plan](../us/02.08-voucher-cita.md). Cumple además el
 último criterio de US-06: *"clic en una cita → detalle con opciones de reagendar/cancelar"*.
 **Backend:** [`us02-gestion-citas.md` § Detalle](../../../citia-backend/context/Features/us02-gestion-citas.md#detalle-de-la-cita-us-0208) ·
@@ -12,14 +14,17 @@ asistió** — ver [Confirmación y asistencia](#confirmación-y-asistencia-2026
 solo desde la hora de inicio (bloqueo del front, mismo día).
 **Fase 3 (2026-10-14):** quién confirmó / canceló, nota *"El paciente pidió otra hora"* e *"Invalidar
 enlace del paciente"* — ver [Cambios de la Fase 3](#cambios-de-la-fase-3--respuesta-del-paciente-2026-10-14).
-**US-07.01, Fase 5 (2026-10-19, `feature/fase5-registro-hechos`, sin commit):** Asistió / No asistió
+**US-07.01, Fase 5 (2026-10-19, `feature/fase5-registro-hechos`; en producción desde el 2026-10-20, frontend #14;
+US-07.01 cerrada el 2026-11-14; *antes: «sin commit»*):** Asistió / No asistió
 también sobre una **pendiente** que ya empezó (sin Confirmar), el backend exige la hora de inicio, y
 *"¿Quién lo pidió?"* obligatoria al cancelar y reagendar — ver
 [Cambios de US-07.01](#cambios-de-us-0701--registro-de-hechos-2026-10-19). Lo que esa sección corrige
 manda sobre lo que dicen las secciones anteriores.
-**US-08, Fase 6 (2026-12-02, `feature/fase6-ficha-riesgo`, sin commit):** *"Ver paciente"* (enlace a la
-ficha) y *"Corregir cierre"* dentro de los 7 días desde el primer cierre — ver
-[Cambios de US-08](#cambios-de-us-08--ficha-y-corrección-de-un-cierre-2026-12-02).
+**US-08, Fase 6 (2026-12-02, `feature/fase6-ficha-riesgo`, `b6bf759`; en producción desde el 2026-12-04, #25;
+*antes: «sin commit»*):** *"Ver paciente"* (enlace a la ficha) y *"Corregir cierre"* dentro de los 7 días desde el
+primer cierre — ver [Cambios de US-08](#cambios-de-us-08--ficha-y-corrección-de-un-cierre-2026-12-02). La marca de
+riesgo de US-07.02 (`97f3f97`, mismo release) está en
+[Cambios de US-07.02](#cambios-de-us-0702--marca-de-riesgo-2026-12-02).
 
 ---
 
@@ -228,7 +233,8 @@ Rama `feature/fase3-respuesta-paciente`. Detalle completo (contrato y copy) en
 
 ## Cambios de US-07.01 — registro de hechos (2026-10-19)
 
-Rama `feature/fase5-registro-hechos` (sin commit) · plan del front en
+Rama `feature/fase5-registro-hechos` (`9e3be69`; a `develop` con #13, a `main` con #14, el 2026-10-20; *antes: «sin
+commit»*) · plan del front en
 [`us/07.01-registro-hechos.md`](../us/07.01-registro-hechos.md) · contrato en el
 [plan del backend](../../../citia-backend/context/US/07.01-registro-hechos.md#frontend-citia-frontend-en-vue)
 · por qué, en [ADR-14 §9 y §10](../../../citia-backend/context/Decisions/ADR-14.md). Verificado solo con
@@ -316,13 +322,16 @@ fallo o el cálculo apagado: sin marca. Detalle en [riesgo-cita](riesgo-cita.md)
 
 ## Pendientes
 
-- **Prueba manual contra el backend real** (crear, cancelar, reagendar dentro de hoy y a otro día,
+- *(2026-12-07: el voucher está en producción y se usó contra el backend real en las pruebas de US-07.01 y de la
+  Fase 6; esta lista detallada no se corrió como tal.)* **Prueba manual contra el backend real** (crear, cancelar,
+  reagendar dentro de hoy y a otro día,
   forzar un 409 con dos pestañas; en la Fase 2, además: recordatorios tras crear/reagendar/cancelar y
   agregar el correo a un paciente que no lo tiene; en el lote 2: confirmar → asistió / no asistió,
   una pendiente ya pasada, y un 409 confirmando la misma cita desde dos pestañas; con el bloqueo por
   hora: dejar abierto el voucher de una confirmada que empieza en un par de minutos y ver aparecer los
   botones contra el backend real).
-- **US-07.01, en staging** (pasos 2 y 3 de la
+- ~~**US-07.01, en staging**~~ ✅ hecha **en production** el 2026-11-01, según el backend (US-07.01 cerrada el
+  2026-11-14): *No asistió* sobre una pendiente y *"¿Quién lo pidió?"* desde la app. Lo que pedía (pasos 2 y 3 de la
   [verificación manual](../../../citia-backend/context/US/07.01-registro-hechos.md#verificación-manual-mínima)):
   una pendiente pasada ofrece Asistió / No asistió sin Confirmar y No asistió la deja *"Sin respuesta"*;
   una cita futura no ofrece ninguna de las dos; cancelar y reagendar no se envían sin *"¿Quién lo

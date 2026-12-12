@@ -1,7 +1,10 @@
 # Ficha del paciente — US-08 reducida, corrección de un cierre y citas sin cerrar
 
-**Estado:** ✅ Implementado (2026-12-02) · ⚠️ probado solo en el navegador con respuestas simuladas (backend en paralelo)
-**Rama:** `feature/fase6-ficha-riesgo` (`b6bf759`, sin release) · es la **entrega 1** de la Fase 6
+**Estado:** ✅ **En producción desde el 2026-12-04** (`app.citiahealth.cl`) · probado contra el backend real en local
+(2026-12-02) y en production (2026-12-04); **en staging, no** · *antes (2026-12-02): «✅ Implementado · ⚠️ probado solo
+en el navegador con respuestas simuladas (backend en paralelo)»*
+**Rama:** `feature/fase6-ficha-riesgo` (`b6bf759`) → `develop` con #24 (`afdf1a7`, 2026-12-02) → `main` con #25
+(`d1188d4`, 2026-12-04) · fue la **entrega 1** de la Fase 6
 **Plan (backend, el contrato):** [`US/08-ficha-paciente.md`](../../../citia-backend/context/US/08-ficha-paciente.md)
 **Feature:** `src/features/ver-ficha-paciente/` · página `src/pages/ficha-paciente/` · ruta `/pacientes/:id`
 (`fichaPaciente`) · cambios en `gestionar-cita` (voucher), `dashboard` y `entities/appointment`
@@ -75,6 +78,26 @@ Las rutas `/pacientes/:id` (GET) viven en el módulo `cita` del backend, no en `
 - Riesgo de la cita (US-07.02, entrega 2): ver [riesgo-cita](riesgo-cita.md). La marca no va en el historial
   de la ficha.
 
+## Release (2026-12-04)
+
+Mismo release que [riesgo-cita](riesgo-cita.md#release-2026-12-04), donde está el detalle. **#25 se mergeó a las
+18:17:59 UTC, antes que el backend** (citia-backend#28, 18:21:44 UTC; su contenedor arrancó a las 18:23:15 UTC): durante
+~5 minutos `GET /pacientes/:id` recibió 404 (*Ver paciente* → *"Paciente no encontrado"*) y `GET /citas/sin-cerrar`
+cayó en la ruta `/citas/:id` del backend viejo y recibió 400. El resto del panel no se vio afectado.
+
+## Verificación
+
+- **Local (2026-12-02),** contra el backend de la rama y `citia_dev`: la corrección de un cierre con motivo y la ficha,
+  bien.
+- **Production (2026-12-04),** con la cuenta de prueba (no la del piloto): una cita de *Paciente 3* del 19 de
+  noviembre, marcada *Asistió* y corregida a *No asistió* con motivo; el voucher mostró *"hasta el viernes, 11 de
+  diciembre a las 15:29"* (7 días desde el primer cierre). La ficha de *Paciente 3*: 0 cambios pedidos, 2 *No confirmó
+  ni llegó* e historial con 3 citas. Consola del navegador sin errores.
+- **Staging:** no se probó.
+
+Detalle en el backend: [us08 § Verificación manual](../../../citia-backend/context/Features/us08-ficha-paciente.md#verificación-manual).
+
 ## Pendientes
 
-- Prueba contra el backend local y en staging (verificación manual mínima del plan).
+- ~~Prueba contra el backend local y en staging (verificación manual mínima del plan).~~ Hecha en local y en production
+  (2026-12-02 y 2026-12-04); staging quedó sin probar.
