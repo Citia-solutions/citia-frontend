@@ -5,6 +5,7 @@ import { DashboardPage } from '@/pages/dashboard'
 import { AgendaPage } from '@/pages/agenda'
 import { SolicitudesPage } from '@/pages/solicitudes'
 import { RecordatoriosPage } from '@/pages/recordatorios'
+import { HorarioPage } from '@/pages/horario'
 import { PerfilPage } from '@/pages/perfil'
 import { FichaPacientePage } from '@/pages/ficha-paciente'
 import { AgendarCitaPage } from '@/pages/agendar-cita'
@@ -70,6 +71,8 @@ const routes: RouteRecordRaw[] = [
       { path: '', name: 'home', component: DashboardPage },
       { path: 'agenda', name: 'agenda', component: AgendaPage },
       { path: 'solicitudes', name: 'solicitudes', component: SolicitudesPage },
+      // Horario de atención del profesional: habitual y semanas distintas.
+      { path: 'horario', name: 'horario', component: HorarioPage },
       // Configuración de los recordatorios por correo del profesional (US-03).
       { path: 'recordatorios', name: 'recordatorios', component: RecordatoriosPage },
       // Mi perfil (US-10): datos, suscripción (solo administrador), contraseña y
