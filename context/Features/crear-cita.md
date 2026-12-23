@@ -84,6 +84,8 @@ Lote 2 de la limpieza previa al release, por decisión del usuario:
   hora más temprana o una duración más corta."* La misma regla (`errorFinDeJornada`) se aplica al
   reagendar y al aceptar una solicitud. **El backend no la impone**: es una regla de la interfaz, como no
   agendar al pasado.
+- **Desde US-12 (2026-12-23)** la lista sigue completa, pero las horas fuera del
+  [horario de atención](horario-atencion.md) van marcadas y un aviso lo dice. No bloquea.
 
 ## Detalles menores (2026-10-06)
 

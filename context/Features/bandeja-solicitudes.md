@@ -141,6 +141,11 @@ Plan: [`us/11-terminos-paciente.md`](../us/11-terminos-paciente.md) · contrato:
 - Aceptar la solicitud no cambia en el front: el backend registra ahí la aceptación del formulario (canal
   `formulario_publico`, con la hora del envío). El voucher no la muestra (D14).
 
+## Horario de atención (US-12, 2026-12-23)
+
+Al aceptar, una hora fuera del [horario de atención](horario-atencion.md) muestra un aviso antes de guardar y otro en el
+resultado (`avisos.fueraDeHorario`). No bloquea.
+
 ## Pendientes
 
 | Qué | Nota |
