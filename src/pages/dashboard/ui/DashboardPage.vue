@@ -42,6 +42,7 @@ import {
 import { ModalNuevaCita, type CitaCreada } from '@/features/crear-cita'
 import { VoucherCita } from '@/features/gestionar-cita'
 import { RiesgoAusencia } from '@/features/riesgo-ausencia'
+import { AvisoFueraDeHorario } from '@/entities/horario'
 import {
   AvisoSolapamiento,
   solapamientosDe,
@@ -127,9 +128,11 @@ const citaSeleccionada = ref<Appointment | null>(null)
 
 // Aviso de solapamiento de la última cita creada (vacío = no se muestra).
 const solapamientosCreada = ref<AgendaAppointment[]>([])
+const creadaFueraDeHorario = ref(false)
 
 function alCrearCita(cita: CitaCreada): void {
   solapamientosCreada.value = solapamientosDe(cita.avisos)
+  creadaFueraDeHorario.value = cita.avisos?.fueraDeHorario ?? false
   recargarCitas()
 }
 
@@ -173,6 +176,11 @@ onBeforeUnmount(() => {
       :solapamientos="solapamientosCreada"
       dismissible
       @dismiss="solapamientosCreada = []"
+    />
+    <AvisoFueraDeHorario
+      :visible="creadaFueraDeHorario"
+      dismissible
+      @dismiss="creadaFueraDeHorario = false"
     />
 
     <div class="dashboard__tabs" role="tablist" aria-label="Secciones del Resumen">

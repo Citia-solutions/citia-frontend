@@ -37,6 +37,7 @@ const {
   esOtraHora,
   hoyISO,
   opcionesHora,
+  avisoHorario,
   reset,
   submit,
 } = useAceptarSolicitud()
@@ -192,9 +193,12 @@ async function handleSubmit(): Promise<void> {
             </label>
             <select id="aceptar-hora" v-model="form.hora" class="modal__input" :disabled="isSubmitting">
               <option value="" disabled>Selecciona una hora</option>
-              <option v-for="bloque in opcionesHora" :key="bloque" :value="bloque">{{ bloque }}</option>
+              <option v-for="o in opcionesHora" :key="o.hora" :value="o.hora">
+                {{ o.hora }}{{ o.fuera ? ' · fuera de horario' : '' }}
+              </option>
             </select>
             <span v-if="errors.hora" class="modal__error">{{ errors.hora }}</span>
+            <span v-else-if="avisoHorario" class="modal__aviso" role="status">{{ avisoHorario }}</span>
           </div>
         </div>
 
@@ -396,6 +400,11 @@ async function handleSubmit(): Promise<void> {
   resize: vertical;
   min-height: 64px;
   font-family: inherit;
+}
+.modal__aviso {
+  font-size: 0.8rem;
+  line-height: 1.4;
+  color: var(--color-warning);
 }
 .modal__error {
   font-size: 0.8rem;

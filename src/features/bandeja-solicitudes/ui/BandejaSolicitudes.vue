@@ -17,6 +17,7 @@ import BaseBadge from '@/shared/ui/BaseBadge.vue'
 import BaseButton from '@/shared/ui/BaseButton.vue'
 import BaseCard from '@/shared/ui/BaseCard.vue'
 import { capitalizar, formatearFechaLarga, horaEnClinica } from '@/shared/lib/fecha'
+import { AvisoFueraDeHorario } from '@/entities/horario'
 import {
   AvisoSolapamiento,
   STATUS_LABEL,
@@ -67,6 +68,8 @@ interface AvisoBandeja {
   tipo: 'exito' | 'error'
   texto: string
   solapamientos: AgendaAppointment[]
+  /** La cita aceptada quedó fuera del horario de atención (solo tras aceptar). */
+  fueraDeHorario?: boolean
   /** Ofrece "Ver en la agenda" (solo tras aceptar). */
   verAgenda: boolean
 }
@@ -143,6 +146,7 @@ function alAceptar(resultado: ResultadoResolucion<SolicitudAceptada>): void {
           ? `Cita de ${solicitud.nombrePaciente} movida al ${cuando}, pendiente de confirmación.`
           : `Solicitud de ${solicitud.nombrePaciente} aceptada: cita agendada para el ${cuando}, pendiente de confirmación.`,
       solapamientos: solapamientosDe(cita.avisos),
+      fueraDeHorario: cita.avisos?.fueraDeHorario ?? false,
       verAgenda: true,
     }
   } else if (invalidaBandeja(resultado.status)) {
@@ -229,6 +233,7 @@ onBeforeUnmount(() => {
         </div>
       </div>
       <AvisoSolapamiento v-if="aviso" :solapamientos="aviso.solapamientos" />
+      <AvisoFueraDeHorario :visible="aviso?.fueraDeHorario ?? false" />
 
       <!-- Primera carga -->
       <ul v-if="firstLoad" class="bandeja__list" aria-busy="true" aria-label="Cargando solicitudes">

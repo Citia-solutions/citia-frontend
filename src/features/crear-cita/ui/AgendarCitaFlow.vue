@@ -2,7 +2,7 @@
 // Flujo público "Solicita una nueva cita": logo fijo + pantallas por paso.
 // En desktop las pantallas se deslizan en vertical (scroll de sección); en
 // móvil, en horizontal. Vive en `features/crear-cita` porque reusa su modelo.
-import { computed, markRaw, onUnmounted, ref, watch, type Component } from 'vue'
+import { computed, markRaw, onMounted, onUnmounted, ref, watch, type Component } from 'vue'
 import BaseButton from '@/shared/ui/BaseButton.vue'
 import BaseLogo from '@/shared/ui/BaseLogo.vue'
 import { useAgendarCita } from '../model/useAgendarCita'
@@ -30,6 +30,9 @@ const {
   isSubmitting,
   finalizado,
   submitError,
+  cargandoHorario,
+  cargarHorario,
+  horasDe,
   reset,
   continuar,
   retroceder,
@@ -41,6 +44,8 @@ const {
 defineExpose({ irA })
 
 watch(pasoActual, (paso) => emit('cambio-paso', paso))
+
+onMounted(() => void cargarHorario())
 
 // Viewport: en móvil el track se desliza en horizontal; en desktop, vertical.
 const esMovil = ref(window.matchMedia('(max-width: 1024px)').matches)
@@ -122,7 +127,11 @@ function handleReiniciar(): void {
                 :is="COMPONENTES[paso.id]"
                 :form="form"
                 :errors="errors"
-                :activo="paso.id === 'horario' ? i === pasoIndex : undefined"
+                v-bind="
+                  paso.id === 'horario'
+                    ? { activo: i === pasoIndex, horasDe, cargando: cargandoHorario }
+                    : {}
+                "
               />
 
               <p

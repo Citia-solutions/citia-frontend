@@ -11,6 +11,13 @@ export interface SolicitudRequest {
   correo: string
   motivo: string
   preferenciaHoraria: string
+  /**
+   * Día y hora elegidos, como dato: el backend los valida contra el horario de
+   * atención (409 si ya no se ofrece) y arma con ellos la preferencia. El texto
+   * de arriba sigue viajando para un backend anterior, que ignora estos dos.
+   */
+  fecha: string
+  hora: string
   consentimiento: boolean
   /**
    * US-11: versión de los términos que mostró la casilla (`/terminos`). Viaja
@@ -65,6 +72,8 @@ export function toSolicitudRequest(form: FlujoCitaForm): SolicitudRequest {
     correo: form.correo.trim(),
     motivo: form.motivo.trim(),
     preferenciaHoraria: aPreferenciaHoraria(form.fecha, form.hora),
+    fecha: form.fecha,
+    hora: form.hora,
     consentimiento: form.consentimiento,
     terminosVersion: VERSION_TERMINOS_PACIENTE,
   }

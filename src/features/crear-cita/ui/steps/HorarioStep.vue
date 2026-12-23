@@ -9,11 +9,9 @@
 // IMPORTANTE: esto NO reserva la hora. El paciente expresa su PREFERENCIA
 // —elegir día y hora es la forma más clara de decir cuándo le acomoda— y el
 // profesional fija la hora real al aceptar la solicitud (ADR-09 decisión 2).
-// Por eso las franjas son fijas y no consultan disponibilidad: no hay nada que
-// consultar todavía, y el copy tiene que dejar claro que se confirma después.
-//
-// Si algún día el paciente reserva de verdad, hará falta el modelo de
-// disponibilidad y este paso pasa a consultarlo.
+// Los días y las horas que se ofrecen son los del horario de atención del
+// profesional (`horasDe`), pero no descuentan las citas que ya tiene: el copy
+// tiene que dejar claro que se confirma después.
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { BLOQUES_HORARIOS } from '@/shared/config/bloquesHorarios'
 import { esInicioPasado, fechaEnClinicaISO } from '@/shared/lib/fecha'
@@ -27,8 +25,12 @@ const props = withDefaults(
     errors: FlujoCitaErrors
     /** true cuando este paso es el visible del flujo. */
     activo?: boolean
+    /** Horas que se ofrecen un día 'YYYY-MM-DD' (vacío = no se atiende). */
+    horasDe: (fecha: string) => readonly string[]
+    /** true mientras se lee el horario de atención. */
+    cargando?: boolean
   }>(),
-  { activo: false },
+  { activo: false, cargando: false },
 )
 
 // Los errores de fecha/hora se muestran apenas se entra al paso Horario
@@ -64,7 +66,10 @@ watch(modalAbierto, (abierto) => {
 
 onBeforeUnmount(() => document.removeEventListener('keydown', onKeydown))
 
-const HORAS = BLOQUES_HORARIOS
+/** Horas del día elegido. */
+const horas = computed<readonly string[]>(() =>
+  props.form.fecha ? props.horasDe(props.form.fecha) : [],
+)
 
 /** Hoy en la zona de la clínica, al montar el paso. */
 const hoy = fechaEnClinicaISO(new Date())
@@ -112,11 +117,26 @@ function esPasado(iso: string): boolean {
 /** Horas de hoy que ya pasaron (vacío si el día elegido no es hoy). */
 const horasPasadas = computed<ReadonlySet<string>>(() => {
   if (props.form.fecha !== hoy) return new Set()
-  return new Set(HORAS.filter((hora) => esInicioPasado(hoy, hora)))
+  return new Set(horas.value.filter((hora) => esInicioPasado(hoy, hora)))
 })
 
+/** Le queda al menos una hora por delante (hoy, las que ya pasaron no cuentan). */
+function quedanHoras(iso: string): boolean {
+  return props.horasDe(iso).some((hora) => iso !== hoy || !esInicioPasado(hoy, hora))
+}
+
+/** Días que no se pueden elegir: pasados, sin horas que ofrecer o con el horario aún cargando. */
+function noDisponible(iso: string): boolean {
+  return esPasado(iso) || props.cargando || !quedanHoras(iso)
+}
+
+/** El mes visible no tiene ningún día para elegir. */
+const mesSinDias = computed(
+  () => !props.cargando && dias.value.every((dia) => !dia || noDisponible(dia.iso)),
+)
+
 function seleccionarDia(iso: string): void {
-  if (esPasado(iso)) return
+  if (noDisponible(iso)) return
   props.form.fecha = iso
   props.form.hora = ''
 }
@@ -174,15 +194,19 @@ function seleccionarHora(hora: string): void {
             class="step__cell step__cell--day"
             :class="{
               'step__cell--selected': form.fecha === dia.iso,
-              'step__cell--disabled': esPasado(dia.iso),
+              'step__cell--disabled': noDisponible(dia.iso),
             }"
-            :disabled="esPasado(dia.iso)"
+            :disabled="noDisponible(dia.iso)"
             @click="seleccionarDia(dia.iso)"
           >
             {{ dia.numero }}
           </button>
         </template>
       </div>
+      <p v-if="cargando" class="step__mes-nota" role="status">Cargando los días de atención…</p>
+      <p v-else-if="mesSinDias" class="step__mes-nota" role="status">
+        No quedan días de atención este mes. Prueba con el siguiente.
+      </p>
       <span v-if="errorFecha" class="step__error" role="alert">{{ errorFecha }}</span>
       <span v-else-if="errors.fecha" class="step__error">{{ errors.fecha }}</span>
     </div>
@@ -192,9 +216,10 @@ function seleccionarHora(hora: string): void {
       <label class="step__label" for="flujo-hora">
         ¿A qué hora?<span class="step__required" aria-hidden="true">*</span>
       </label>
+      <p v-if="!form.fecha" class="step__sin-dia">Elige primero un día para ver sus horas.</p>
       <div class="step__horas">
         <button
-          v-for="hora in HORAS"
+          v-for="hora in horas"
           :key="hora"
           type="button"
           class="step__hora"
@@ -251,7 +276,7 @@ function seleccionarHora(hora: string): void {
 
           <div class="hora-modal__list">
             <button
-              v-for="hora in HORAS"
+              v-for="hora in horas"
               :key="hora"
               type="button"
               class="hora-modal__option"
@@ -322,6 +347,17 @@ function seleccionarHora(hora: string): void {
 .step__nav:disabled {
   opacity: 0.3;
   cursor: not-allowed;
+}
+.step__mes-nota {
+  margin: 0.6rem 0 0;
+  font-size: 0.82rem;
+  text-align: center;
+  color: var(--color-text-muted);
+}
+.step__sin-dia {
+  margin: 0;
+  font-size: 0.85rem;
+  opacity: 0.85;
 }
 .step__weekdays,
 .step__grid {

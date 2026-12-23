@@ -1,6 +1,29 @@
 import { http } from '@/shared/api/httpClient'
 import type { SolicitudRecibida, SolicitudRequest } from '../model/toSolicitudRequest'
 
+/** Un día del calendario público y las horas que se ofrecen (vacío = no atiende). */
+export interface HorasDelDia {
+  fecha: string
+  horas: string[]
+}
+
+/**
+ * GET /publico/:tenantSlug/horario — horas que se pueden pedir, por día
+ * (inclusivo, máximo 124 días). Una organización sin horario configurado, o que
+ * no existe, responde la jornada predeterminada: nunca 404.
+ */
+export async function getHorasPublicas(
+  tenantSlug: string,
+  desde: string,
+  hasta: string,
+): Promise<HorasDelDia[]> {
+  const { dias } = await http.get<{ dias: HorasDelDia[] }>(
+    `/publico/${encodeURIComponent(tenantSlug)}/horario?desde=${desde}&hasta=${hasta}`,
+    { auth: false },
+  )
+  return dias
+}
+
 /**
  * POST /publico/:tenantSlug/solicitudes — envía la solicitud de hora.
  *

@@ -5,6 +5,7 @@
 // Contrato: `citia-backend` § portal-paciente (`VistaCitaPacienteDto`). La
 // vista muestra lo mínimo (decisión S2): nunca el nombre del paciente, su RUT,
 // su contacto, el tipo de consulta ni ids internos.
+import type { DiaHabitual } from '@/entities/horario'
 import type { AppointmentStatus } from '@/entities/appointment'
 
 /**
@@ -61,6 +62,11 @@ export interface VistaCitaPacienteDto {
    * lo manda, y sin él la tarjeta no aparece (solo se muestra con `=== true`).
    */
   terminosPendientes?: boolean
+  /**
+   * Horario habitual del profesional, o null si no lo configuró. Es una guía
+   * para pedir otra hora, no disponibilidad. Ausente con un backend anterior.
+   */
+  horarioAtencion?: DiaHabitual[] | null
 }
 
 /** Cuerpo de `POST /publico/cita/aceptar-terminos` (US-11). */

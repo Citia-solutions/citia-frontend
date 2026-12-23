@@ -1,7 +1,10 @@
 import { reactive, ref } from 'vue'
+import { BLOQUES_HORARIOS } from '@/shared/config/bloquesHorarios'
 import { HttpError } from '@/shared/api/httpClient'
 import { esVersionTerminosNoVigente } from '@/shared/config/terminosPaciente'
-import { enviarSolicitud } from '../api/agendarCitaApi'
+import { aFechaISO, diasDelMes, fechaEnClinicaISO } from '@/shared/lib/fecha'
+import { enviarSolicitud, getHorasPublicas } from '../api/agendarCitaApi'
+import { MESES_HACIA_ADELANTE, mesDe, sumarMeses } from './calendarioMes'
 import { FORM_VACIO, PASOS, validarPaso, type FlujoCitaForm } from './flujoCitaModel'
 import type { FlujoCitaErrors, FlujoCitaPaso } from './flujoCitaModel'
 import { toSolicitudRequest } from './toSolicitudRequest'
@@ -15,6 +18,10 @@ function mensajeDeError(e: unknown): string {
   // aceptaciones (se publicó otra mientras estaba abierta). Recargar trae la nueva.
   if (esVersionTerminosNoVigente(e)) {
     return 'Los términos se actualizaron. Recarga la página para ver la versión vigente.'
+  }
+  // El profesional cambió su horario con esta página abierta.
+  if (e.status === 409) {
+    return 'Esa hora ya no está disponible. Elige otra, por favor.'
   }
   // 400 = datos rechazados (p. ej. el RUT no pasa el dígito verificador).
   if (e.status === 400) {
@@ -42,6 +49,36 @@ export function useAgendarCita(tenantSlug: () => string) {
   const finalizado = ref(false)
   const submitError = ref<string | null>(null)
 
+  /** Horas que se ofrecen por día; null mientras no se conocen. */
+  const horasPorDia = ref<ReadonlyMap<string, readonly string[]> | null>(null)
+  const cargandoHorario = ref(false)
+
+  /**
+   * Lee el horario de los meses que muestra el calendario. Si falla, el paciente
+   * no se queda sin pedir hora: se ofrecen los bloques de siempre
+   * (`horasDe`) y el backend valida al enviar.
+   */
+  async function cargarHorario(): Promise<void> {
+    const hoy = fechaEnClinicaISO(new Date())
+    const ultimo = sumarMeses(mesDe(hoy), MESES_HACIA_ADELANTE)
+    const hasta = aFechaISO(ultimo.anio, ultimo.mes, diasDelMes(ultimo.anio, ultimo.mes))
+    if (!hasta) return
+    cargandoHorario.value = true
+    try {
+      const dias = await getHorasPublicas(tenantSlug(), hoy, hasta)
+      horasPorDia.value = new Map(dias.map((d) => [d.fecha, d.horas]))
+    } catch {
+      horasPorDia.value = null
+    } finally {
+      cargandoHorario.value = false
+    }
+  }
+
+  /** Horas que se ofrecen el día `fecha` (vacío = no se atiende). */
+  function horasDe(fecha: string): readonly string[] {
+    return horasPorDia.value?.get(fecha) ?? BLOQUES_HORARIOS
+  }
+
   function reset(): void {
     Object.assign(form, FORM_VACIO)
     errors.value = {}
@@ -62,6 +99,7 @@ export function useAgendarCita(tenantSlug: () => string) {
       pasoIndex.value += 1
       pasoActual.value = PASOS[pasoIndex.value]!.id
       errors.value = {}
+      submitError.value = null
     }
     return true
   }
@@ -109,6 +147,13 @@ export function useAgendarCita(tenantSlug: () => string) {
       finalizado.value = true
     } catch (err) {
       submitError.value = mensajeDeError(err)
+      if (err instanceof HttpError && err.status === 409) {
+        // Vuelve al paso Horario con las horas de ahora.
+        form.hora = ''
+        pasoIndex.value = PASOS.findIndex((p) => p.id === 'horario')
+        pasoActual.value = 'horario'
+        await cargarHorario()
+      }
     } finally {
       isSubmitting.value = false
     }
@@ -122,6 +167,9 @@ export function useAgendarCita(tenantSlug: () => string) {
     isSubmitting,
     finalizado,
     submitError,
+    cargandoHorario,
+    cargarHorario,
+    horasDe,
     reset,
     continuar,
     retroceder,

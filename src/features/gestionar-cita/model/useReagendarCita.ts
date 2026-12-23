@@ -1,7 +1,8 @@
 import { computed, reactive, ref } from 'vue'
-import { BLOQUES_HORARIOS, errorFinDeJornada } from '@/shared/config/bloquesHorarios'
+import { errorFinDeJornada } from '@/shared/config/bloquesHorarios'
 import { aInicioISO, esMismoDia, fechaEnClinicaISO, horaEnClinica } from '@/shared/lib/fecha'
 import type { Appointment } from '@/entities/appointment'
+import { useHorarioDelDia } from '@/entities/horario'
 import { reagendarCita } from '../api/gestionarCitaApi'
 import { mensajeDeError, MOTIVO_MAX, PEDIDO_POR_REQUERIDO, statusDe } from './mensajeDeError'
 import type { PedidoPor, ReagendarCitaRequest, ResultadoAccion } from './types'
@@ -42,16 +43,17 @@ export function useReagendarCita(appointment: Appointment) {
   /** Hoy en la zona de la clínica: `min` del selector de fecha. */
   const hoyISO = fechaEnClinicaISO(new Date())
 
+  const horario = useHorarioDelDia(() => form.fecha)
+
   /**
-   * Bloques del modal de creación + la hora actual de la cita si no es un
-   * bloque (p. ej. 10:30): así el `<select>` puede mostrarla prellenada sin
-   * cambiar el control del modal de creación.
+   * Horas del selector + la actual de la cita si no es un bloque (p. ej.
+   * 10:30), para poder mostrarla prellenada. Las de fuera del horario de
+   * atención van marcadas.
    */
-  const opcionesHora = computed<string[]>(() => {
-    const actual = horaEnClinica(inicioActual)
-    if (BLOQUES_HORARIOS.includes(actual)) return [...BLOQUES_HORARIOS]
-    return [...BLOQUES_HORARIOS, actual].sort()
-  })
+  const opcionesHora = computed(() =>
+    horario.opciones(appointment.durationMin, [horaEnClinica(inicioActual), form.hora]),
+  )
+  const avisoHorario = computed(() => horario.avisoFuera(form.hora, appointment.durationMin))
 
   /** Nuevo instante elegido, o null si falta fecha u hora. */
   const nuevoInicio = computed<Date | null>(() => {
@@ -122,6 +124,7 @@ export function useReagendarCita(appointment: Appointment) {
     form,
     hoyISO,
     opcionesHora,
+    avisoHorario,
     nuevoInicio,
     errorValidacion,
     errorPedidoPor,

@@ -44,6 +44,8 @@ export type CitaAgendaDto = CitaDashboardDto & { fecha: string }
  */
 export interface AvisosCitaDto {
   solapamientos: CitaAgendaDto[]
+  /** La cita quedó fuera del horario de atención. Ausente con un backend anterior. */
+  fueraDeHorario?: boolean
 }
 
 /** Respuesta de `GET /citas/:id` (`CitaDetalleDto`). */

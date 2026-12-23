@@ -36,6 +36,7 @@ const {
   form,
   hoyISO,
   opcionesHora,
+  avisoHorario,
   nuevoInicio,
   errorValidacion,
   errorPedidoPor,
@@ -93,7 +94,9 @@ async function handleSubmit(): Promise<void> {
         <label class="accion__label" for="reagendar-hora">Nueva hora</label>
         <select id="reagendar-hora" v-model="form.hora" class="accion__input" :disabled="isSubmitting">
           <option value="" disabled>Selecciona una hora</option>
-          <option v-for="bloque in opcionesHora" :key="bloque" :value="bloque">{{ bloque }}</option>
+          <option v-for="o in opcionesHora" :key="o.hora" :value="o.hora">
+            {{ o.hora }}{{ o.fuera ? ' · fuera de horario' : '' }}
+          </option>
         </select>
       </div>
     </div>
@@ -118,6 +121,7 @@ async function handleSubmit(): Promise<void> {
     <p v-else-if="nuevaHora" class="accion__new">Nueva hora: {{ capitalizar(nuevaHora) }}</p>
 
     <div class="accion__notice" role="note">
+      <p v-if="avisoHorario && !errorValidacion" class="accion__notice-text">{{ avisoHorario }}</p>
       <p v-if="eraConfirmada" class="accion__notice-text">
         La cita volverá a quedar <strong>pendiente</strong>: el paciente tendrá que confirmar la
         nueva hora.

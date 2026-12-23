@@ -64,6 +64,7 @@ import {
   horaEnClinica,
   sumarMinutos,
 } from '@/shared/lib/fecha'
+import { AvisoFueraDeHorario } from '@/entities/horario'
 import {
   AppointmentStatusBadge,
   AvisoSolapamiento,
@@ -143,6 +144,8 @@ const enviando = ref(false)
 const aviso = ref<Aviso | null>(null)
 /** Citas con las que choca la nueva hora tras reagendar (vacío si no hay). */
 const solapamientos = ref<AgendaAppointment[]>([])
+/** La hora nueva quedó fuera del horario de atención. Se limpia junto con `solapamientos`. */
+const fueraDeHorario = ref(false)
 
 const {
   detail,
@@ -518,6 +521,7 @@ function irA(destino: Vista): void {
   if (enviando.value) return
   aviso.value = null
   solapamientos.value = []
+  fueraDeHorario.value = false
   vista.value = destino
   if (destino === 'detalle') void nextTick(() => closeBtn.value?.focus())
 }
@@ -594,6 +598,7 @@ async function alResultado(resultado: ResultadoAccion, accion: 'reagendar' | 'ca
     }
     // Cancelar no trae `avisos` (no mueve la ventana): la lista queda vacía.
     solapamientos.value = solapamientosDe(resultado.cita.avisos)
+    fueraDeHorario.value = resultado.cita.avisos?.fueraDeHorario ?? false
     emit('changed')
     refrescarRecordatorios(
       accion === 'cancelar'
@@ -721,6 +726,7 @@ watch(
       vista.value = 'detalle'
       aviso.value = null
       solapamientos.value = []
+      fueraDeHorario.value = false
       enviando.value = false
       cancelarReintentoAsistencia()
       reintentoAsistencia.value = 'sin_usar'
@@ -799,6 +805,7 @@ onBeforeUnmount(() => {
         <!-- Vista principal -->
         <template v-if="vista === 'detalle'">
           <AvisoSolapamiento :solapamientos="solapamientos" />
+          <AvisoFueraDeHorario :visible="fueraDeHorario" />
 
           <!-- Fase 3: el paciente pidió otra hora desde el enlace de su recordatorio. -->
           <div v-if="preferenciaOtraHora" class="voucher__otra-hora" role="note">

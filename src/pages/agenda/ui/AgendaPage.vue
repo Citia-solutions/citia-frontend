@@ -8,6 +8,7 @@ import BaseButton from '@/shared/ui/BaseButton.vue'
 import { AgendaProfesional } from '@/features/agenda'
 import { ModalNuevaCita, type CitaCreada } from '@/features/crear-cita'
 import { VoucherCita } from '@/features/gestionar-cita'
+import { AvisoFueraDeHorario } from '@/entities/horario'
 import {
   AvisoSolapamiento,
   solapamientosDe,
@@ -23,6 +24,7 @@ const agenda = useAgendaAppointments()
 
 const nuevaCitaAbierta = ref(false)
 const solapamientosCreada = ref<AgendaAppointment[]>([])
+const creadaFueraDeHorario = ref(false)
 
 // Copia de la cita: recargar la agenda (o que la cita salga del rango al
 // reagendarla) no afecta al voucher abierto.
@@ -36,6 +38,7 @@ function abrirVoucher(appointment: AgendaAppointment): void {
 
 function alCrearCita(cita: CitaCreada): void {
   solapamientosCreada.value = solapamientosDe(cita.avisos)
+  creadaFueraDeHorario.value = cita.avisos?.fueraDeHorario ?? false
   void agenda.reload()
 }
 
@@ -63,6 +66,11 @@ onBeforeUnmount(() => document.removeEventListener('visibilitychange', alCambiar
       :solapamientos="solapamientosCreada"
       dismissible
       @dismiss="solapamientosCreada = []"
+    />
+    <AvisoFueraDeHorario
+      :visible="creadaFueraDeHorario"
+      dismissible
+      @dismiss="creadaFueraDeHorario = false"
     />
 
     <AgendaProfesional @select="abrirVoucher" />
