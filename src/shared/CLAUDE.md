@@ -23,11 +23,12 @@ src/shared/
 │                            # status) o null: los errores de dominio y de límite, en español,
 │                            # se muestran tal cual; las listas del ValidationPipe (inglés), no
 ├── config/
-│   └── bloquesHorarios.ts # Horario de atención: PRIMER_BLOQUE ('07:00'), ULTIMO_BLOQUE ('21:00'),
+│   └── bloquesHorarios.ts # Jornada máxima: PRIMER_BLOQUE ('07:00'), ULTIMO_BLOQUE ('21:00'),
 │                          # DURACION_BLOQUE_MIN (60) → BLOQUES_HORARIOS, FIN_DE_JORNADA ('22:00'),
 │                          # HORAS_JORNADA (grilla de la agenda) y errorFinDeJornada(hora, duración).
 │                          # Única fuente: modal "Nueva cita", reagendar, aceptar solicitud, flujo
 │                          # público y agenda. Para cambiar el horario se tocan solo las 3 constantes
+│                          # El horario de atención de cada profesional (US-12) viene del backend
 │   └── zonaHoraria.ts     # ZONA_HORARIA ('America/Santiago', espejo de APP_TZ del backend) y
 │                          # LOCALE_FECHAS ('es-CL'). Solo la lee lib/fecha.ts (DTF-07, cerrada)
 │   └── terminosPaciente.ts # US-11: VERSION_TERMINOS_PACIENTE ('1.0', espejo del catálogo del

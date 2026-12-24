@@ -1,8 +1,9 @@
-import { reactive, ref } from 'vue'
+import { computed, reactive, ref } from 'vue'
 import { HttpError } from '@/shared/api/httpClient'
 import { mensajesDeValidacion } from '@/shared/api/erroresValidacion'
 import { esVersionTerminosNoVigente } from '@/shared/config/terminosPaciente'
 import { fechaEnClinicaISO } from '@/shared/lib/fecha'
+import { useHorarioDelDia } from '@/entities/horario'
 import { crearCita } from '../api/crearCitaApi'
 import { erroresDelServidor, validateNuevaCita } from './crearCitaSchema'
 import { toCrearCitaRequest } from './toCrearCitaRequest'
@@ -61,6 +62,11 @@ export function useCrearCita(onSuccess: (cita: CitaCreada) => void) {
   /** Hoy en la zona de la clínica: `min` del selector de fecha. Se renueva al abrir. */
   const hoyISO = ref(fechaEnClinicaISO(new Date()))
 
+  const horario = useHorarioDelDia(() => form.fecha)
+  /** Horas del selector; las de fuera del horario de atención van marcadas. */
+  const opcionesHora = computed(() => horario.opciones(form.duracionMin, [form.hora]))
+  const avisoHorario = computed(() => horario.avisoFuera(form.hora, form.duracionMin))
+
   /** Limpia el formulario (se llama al abrir el modal). */
   function reset(): void {
     Object.assign(form, FORM_VACIO)
@@ -99,5 +105,15 @@ export function useCrearCita(onSuccess: (cita: CitaCreada) => void) {
     }
   }
 
-  return { form, errors, submitError, isSubmitting, hoyISO, reset, submit }
+  return {
+    form,
+    errors,
+    submitError,
+    isSubmitting,
+    hoyISO,
+    opcionesHora,
+    avisoHorario,
+    reset,
+    submit,
+  }
 }

@@ -4,10 +4,12 @@
 // actual se mantiene hasta que el profesional la mueva (decisión R1). Por eso
 // el copy nunca promete una hora nueva.
 //
-// La preferencia es texto libre (1..300), no un calendario: el sistema no
-// conoce la disponibilidad del profesional y no puede ofrecerla.
+// La preferencia es texto libre (1..300), no un calendario. Si el profesional
+// configuró su horario habitual se muestra como guía, sin prometer que haya
+// cupo ni que rija todas las semanas.
 import { computed, ref } from 'vue'
 import BaseButton from '@/shared/ui/BaseButton.vue'
+import { resumirSemana } from '@/entities/horario'
 import { errorMotivo, errorPreferencia, LIMITE_TEXTO } from '../model/formularios'
 import { fechaEnFrase, horaDeInicio } from '../model/presentacion'
 import type { VistaCitaPacienteDto } from '../model/types'
@@ -38,6 +40,8 @@ const cuando = computed(
   () => `${fechaEnFrase(props.cita.inicio)} a las ${horaDeInicio(props.cita.inicio)}`,
 )
 
+const horario = computed(() => resumirSemana(props.cita.horarioAtencion ?? []))
+
 function enviar(): void {
   preferenciaTocada.value = true
   if (props.enviando || errorDePreferencia.value || errorDeMotivo.value) return
@@ -51,6 +55,11 @@ function enviar(): void {
     <p class="paso__texto">
       Tu hora actual es el <strong>{{ cuando }}</strong> y se mantiene hasta que el profesional se
       ponga en contacto contigo. Cuéntanos qué días y horarios te acomodan.
+    </p>
+
+    <p v-if="horario.length > 0" class="paso__texto">
+      Horario habitual de atención: <strong>{{ horario.join('; ') }}</strong>. Algunas semanas puede
+      cambiar.
     </p>
 
     <div class="paso__campo">

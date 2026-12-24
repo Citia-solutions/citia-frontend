@@ -78,6 +78,14 @@ const soporteAbierto = ref(false)
         <span>Agenda</span>
       </RouterLink>
 
+      <RouterLink :to="{ name: 'horario' }" class="sidebar__item" active-class="sidebar__item--active">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="9" />
+          <path d="M12 7v5l3 2" />
+        </svg>
+        <span>Horario</span>
+      </RouterLink>
+
       <RouterLink :to="{ name: 'solicitudes' }" class="sidebar__item" active-class="sidebar__item--active">
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
           <path d="M22 12h-6l-2 3h-4l-2-3H2" />

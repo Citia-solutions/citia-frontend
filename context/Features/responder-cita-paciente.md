@@ -242,6 +242,11 @@ public/_headers                  # nuevo
 | Selector de preferencia | El plan proponía extraer el calendario de `HorarioStep` a `shared/ui`; la v1 usa **texto libre** (el contrato pide `preferencia: string`). La bandeja la muestra tal cual; `sugerirInicio` casi nunca podrá precargarla |
 | Avisar al paciente al aceptar o rechazar | Fuera de la v1 (R3): el paciente se entera por el profesional o por los recordatorios de la nueva hora |
 
+## Horario de atención (US-12, 2026-12-23)
+
+*Pedir otra hora* muestra el horario habitual del profesional (`horarioAtencion`; `null` = sin configurar, no se
+muestra). Es una guía: el texto sigue siendo libre. Ver [horario-atencion](horario-atencion.md).
+
 ## Deudas técnicas asociadas
 
 - [DTF-06](../Deudas/DTF-06.md) — `LIMITE_TEXTO` (300) copia el DTO del portal.

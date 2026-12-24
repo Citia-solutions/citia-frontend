@@ -1,5 +1,5 @@
 import { computed, reactive, ref } from 'vue'
-import { BLOQUES_HORARIOS, errorFinDeJornada } from '@/shared/config/bloquesHorarios'
+import { errorFinDeJornada } from '@/shared/config/bloquesHorarios'
 import {
   aFechaISO,
   aInicioISO,
@@ -8,6 +8,7 @@ import {
   fechaEnClinicaISO,
   partesDeFecha,
 } from '@/shared/lib/fecha'
+import { useHorarioDelDia } from '@/entities/horario'
 import type { CitaOrigen, Solicitud } from '@/entities/solicitud'
 import { aceptarSolicitud } from '../api/bandejaApi'
 import { DURACION_MAXIMA_MIN, mensajeDeError, statusDe } from './mensajeDeError'
@@ -108,22 +109,27 @@ export function useAceptarSolicitud() {
   const esOtraHora = ref(false)
   let solicitudId = ''
   /** Cita que se movería (solo en una de otra hora). */
-  let citaOrigen: CitaOrigen | null = null
+  const citaOrigen = ref<CitaOrigen | null>(null)
 
   /** Hoy en la zona de la clínica: `min` del selector de fecha. Se renueva al abrir. */
   const hoyISO = ref(fechaEnClinicaISO(new Date()))
 
-  /** Bloques del modal de creación + la hora sugerida si no es un bloque. */
-  const opcionesHora = computed<string[]>(() => {
-    if (!form.hora || BLOQUES_HORARIOS.includes(form.hora)) return [...BLOQUES_HORARIOS]
-    return [...BLOQUES_HORARIOS, form.hora].sort()
-  })
+  const horario = useHorarioDelDia(() => form.fecha)
+  /** Una de otra hora conserva la duración de su cita. */
+  const duracionMin = computed(() => citaOrigen.value?.duracionMin ?? form.duracionMin)
+
+  /**
+   * Horas del selector + la sugerida si no es un bloque. Las de fuera del
+   * horario de atención van marcadas.
+   */
+  const opcionesHora = computed(() => horario.opciones(duracionMin.value, [form.hora]))
+  const avisoHorario = computed(() => horario.avisoFuera(form.hora, duracionMin.value))
 
   /** Prepara el formulario para una solicitud (al abrir el modal). */
   function reset(solicitud: Solicitud): void {
     solicitudId = solicitud.id
     esOtraHora.value = solicitud.tipo === 'reagendamiento'
-    citaOrigen = esOtraHora.value ? solicitud.citaOrigen : null
+    citaOrigen.value = esOtraHora.value ? solicitud.citaOrigen : null
     hoyISO.value = fechaEnClinicaISO(new Date())
     const sugerencia = sugerirInicio(solicitud.preferenciaHoraria, solicitud.recibidaEn)
     // Solo se precarga si la sugerencia sigue siendo futura: proponer una hora
@@ -176,11 +182,12 @@ export function useAceptarSolicitud() {
    * sentido "moverla" a la hora que ya tiene.
    */
   function validarOtraHora(e: AceptarErrors): AceptarErrors {
-    if (!form.fecha || !form.hora || e.fecha || e.hora || !citaOrigen) return e
-    const finDeJornada = errorFinDeJornada(form.hora, citaOrigen.duracionMin, 'Elige una hora más temprana.')
+    const origen = citaOrigen.value
+    if (!form.fecha || !form.hora || e.fecha || e.hora || !origen) return e
+    const finDeJornada = errorFinDeJornada(form.hora, origen.duracionMin, 'Elige una hora más temprana.')
     if (finDeJornada) {
       e.hora = finDeJornada
-    } else if (new Date(aInicioISO(form.fecha, form.hora)).getTime() === new Date(citaOrigen.inicio).getTime()) {
+    } else if (new Date(aInicioISO(form.fecha, form.hora)).getTime() === new Date(origen.inicio).getTime()) {
       e.hora = 'Es la misma hora que ya tiene la cita.'
     }
     return e
@@ -219,6 +226,7 @@ export function useAceptarSolicitud() {
     esOtraHora,
     hoyISO,
     opcionesHora,
+    avisoHorario,
     reset,
     submit,
   }

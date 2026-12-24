@@ -51,6 +51,10 @@ De ahí que el copy importe tanto como el código:
 `HorarioStep` son fijas (`BLOQUES_HORARIOS`: 07:00–21:00 cada hora desde el 2026-10-05; antes
 09:00–18:00) y no consultan nada, porque no existe modelo de disponibilidad. Si algún día el paciente reserva de verdad, ese paso tendrá que consultarlo.
 
+> **2026-12-23 (US-12):** las franjas ya no son fijas: vienen del
+> [horario de atención](horario-atencion.md) del profesional, y el backend rechaza (409) una que no se ofrece. El
+> sistema sigue sin saber si la hora está ocupada, así que el texto de arriba no cambia.
+
 ### El calendario del paso Horario (2026-10-06)
 
 Antes solo mostraba el mes en curso: a fin de mes el paciente no podía pedir hora para la semana

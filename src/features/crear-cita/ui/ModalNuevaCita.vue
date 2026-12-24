@@ -34,7 +34,17 @@ const DURACIONES = [15, 30, 45, 60, 90]
 /** Dirección completa de `/terminos` en este sitio, para leérsela o enviársela al paciente. */
 const urlTerminos = `${window.location.origin}${RUTA_TERMINOS}`
 
-const { form, errors, submitError, isSubmitting, hoyISO, reset, submit } = useCrearCita((cita) => {
+const {
+  form,
+  errors,
+  submitError,
+  isSubmitting,
+  hoyISO,
+  opcionesHora,
+  avisoHorario,
+  reset,
+  submit,
+} = useCrearCita((cita) => {
   emit('created', cita)
   emit('close')
 })
@@ -215,11 +225,12 @@ function handleSubmit(): void {
             <label class="modal__label" for="hora">Hora / Bloque</label>
             <select id="hora" v-model="form.hora" class="modal__input">
               <option value="" disabled>Selecciona una hora</option>
-              <option v-for="bloque in BLOQUES_HORARIOS" :key="bloque" :value="bloque">
-                {{ bloque }}
+              <option v-for="o in opcionesHora" :key="o.hora" :value="o.hora">
+                {{ o.hora }}{{ o.fuera ? ' · fuera de horario' : '' }}
               </option>
             </select>
             <span v-if="errors.hora" class="modal__error">{{ errors.hora }}</span>
+            <span v-else-if="avisoHorario" class="modal__aviso" role="status">{{ avisoHorario }}</span>
           </div>
         </div>
 
@@ -405,6 +416,11 @@ function handleSubmit(): void {
   resize: vertical;
   min-height: 72px;
   font-family: inherit;
+}
+.modal__aviso {
+  font-size: 0.8rem;
+  line-height: 1.4;
+  color: var(--color-warning);
 }
 .modal__error {
   font-size: 0.8rem;
