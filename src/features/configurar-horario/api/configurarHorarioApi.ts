@@ -18,7 +18,7 @@ export interface SemanaDto {
   dias: DiaSemanaDto[]
 }
 
-/** Lo que agregan los dos PUT: citas futuras que quedaron fuera (no se mueven). */
+/** Lo que agregan los dos PUT y la copia: citas futuras que quedaron fuera (no se mueven). */
 export interface ConCitasFuera {
   citasFuera: number
 }
@@ -44,4 +44,12 @@ export function guardarSemana(
   dias: { fecha: string; tramos: Tramo[] }[],
 ): Promise<SemanaDto & ConCitasFuera> {
   return http.put(`/horario/semanas/${lunes}`, { dias })
+}
+
+/** Repite la semana GUARDADA de `lunes` en las siguientes, hasta `hasta` inclusive. */
+export function copiarSemana(
+  lunes: string,
+  hasta: string,
+): Promise<{ desde: string; hasta: string } & ConCitasFuera> {
+  return http.post(`/horario/semanas/${lunes}/copiar`, { hasta })
 }

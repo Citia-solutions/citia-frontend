@@ -13,7 +13,7 @@ export interface DiaEditable {
 }
 
 /** Cuántas semanas hacia adelante se pueden configurar (el backend admite 370 días). */
-const SEMANAS_ADELANTE = 52
+export const SEMANAS_ADELANTE = 52
 
 /**
  * Caso de uso "esta semana es distinta": parte del horario habitual y guarda

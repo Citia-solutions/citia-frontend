@@ -1,7 +1,9 @@
 # Horario de atención — US-12
 
-**Estado:** 🔶 Implementado, sin release · probado contra el backend real en local (2026-12-23), en escritorio y móvil; staging y production, sin probar
-**Rama:** `feature/horario-atencion` (`1936486`, `ea4d910`) → `develop` (2026-12-23)
+**Estado:** ✅ En producción desde el 2026-12-23 (citia-frontend#27, `42953f7`) · probado contra el backend real en local,
+en escritorio y móvil; staging y production, sin probar · 🔶 *Copiar esta semana a las siguientes* (2026-12-24):
+implementado y probado en local, sin release
+**Rama:** `feature/horario-atencion` (`1936486`, `ea4d910`) → `develop` (2026-12-23) · `feature/horario-copiar-semana` (`5dc40ec`) → `develop` (2026-12-25)
 **Contrato (backend):** [`us12-horario-atencion.md`](../../../citia-backend/context/Features/us12-horario-atencion.md) y
 [`ADR-18`](../../../citia-backend/context/Decisions/ADR-18.md)
 **Feature:** `src/features/configurar-horario/` · entidad `src/entities/horario/` · página `src/pages/horario/` · ruta
@@ -16,6 +18,10 @@
      lunes. Sin configurar, avisa que los pacientes pueden pedir hora todos los días de 07:00 a 22:00.
    - **Semanas con horario distinto:** se navega por semana (desde la actual, 52 hacia adelante) y se cambian solo los
      días que difieren, marcados *"Distinto esta semana"* y con *Volver al habitual*. Los días pasados no se editan.
+   - **Copiar esta semana a las siguientes**, para dejar un mes igual de una vez: repite la semana guardada hasta la fecha
+     elegida (propone el fin de mes; tope de unos cuatro meses). Antes de copiar dice cuántos días con horario distinto se
+     van a reemplazar. Copiar una semana sin días distintos devuelve las siguientes al habitual: así se deshace. Con
+     cambios sin guardar, pide guardarlos primero.
    - Al guardar dice cuántas citas ya agendadas quedan fuera; ninguna se mueve. Pide confirmación al salir o cambiar de
      semana con cambios sin guardar.
 2. **Formulario público** (paso *Horario*): solo ofrece los días y horas del horario; hoy deja de ofrecerse cuando ya no

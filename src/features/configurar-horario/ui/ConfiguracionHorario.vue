@@ -16,6 +16,7 @@ import {
 } from '@/shared/lib/fecha'
 import { useHorarioHabitual } from '../model/useHorarioHabitual'
 import { useSemana } from '../model/useSemana'
+import CopiarSemana from './CopiarSemana.vue'
 import EditorDia from './EditorDia.vue'
 import PieGuardar from './PieGuardar.vue'
 
@@ -194,6 +195,12 @@ onMounted(() => void cargar())
             :error="semana.errorGuardado.value"
             texto-guardar="Guardar esta semana"
             @descartar="semana.descartar()"
+          />
+
+          <CopiarSemana
+            :lunes="lunes"
+            :hay-cambios="semana.hayCambios.value"
+            :disabled="cargandoSemana || semana.guardando.value"
           />
         </template>
       </BaseCard>
