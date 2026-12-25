@@ -1,8 +1,8 @@
 # Horario de atención — US-12
 
 **Estado:** ✅ En producción desde el 2026-12-23 (citia-frontend#27, `42953f7`) · probado contra el backend real en local,
-en escritorio y móvil; staging y production, sin probar · 🔶 *Copiar esta semana a las siguientes* (2026-12-24):
-implementado y probado en local, sin release
+en escritorio y móvil; staging y production, sin probar · ✅ *Copiar esta semana a las siguientes*:
+en producción desde el 2026-12-25 (citia-frontend#28, `0b85db7`), probado en local
 **Rama:** `feature/horario-atencion` (`1936486`, `ea4d910`) → `develop` (2026-12-23) · `feature/horario-copiar-semana` (`5dc40ec`) → `develop` (2026-12-25)
 **Contrato (backend):** [`us12-horario-atencion.md`](../../../citia-backend/context/Features/us12-horario-atencion.md) y
 [`ADR-18`](../../../citia-backend/context/Decisions/ADR-18.md)
