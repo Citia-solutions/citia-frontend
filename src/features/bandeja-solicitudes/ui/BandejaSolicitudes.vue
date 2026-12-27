@@ -24,6 +24,7 @@ import {
   solapamientosDe,
   type AgendaAppointment,
 } from '@/entities/appointment'
+import { useAlHaberAlertas } from '@/entities/alerta'
 import type { CitaOrigen, EstadoSolicitud, Solicitud } from '@/entities/solicitud'
 import { invalidaBandeja } from '../model/mensajeDeError'
 import { useBandeja } from '../model/useBandeja'
@@ -175,6 +176,13 @@ function alRechazar(resultado: ResultadoResolucion<Solicitud>): void {
 function alCambiarVisibilidad(): void {
   if (document.visibilityState === 'visible') void reloadIfStale(REFETCH_MIN_MS)
 }
+
+// US-05: llegó una alerta (quizá una solicitud nueva), y el contador del menú ya
+// cambió. Con un diálogo abierto se espera a que se cierre.
+useAlHaberAlertas(
+  () => void reload({ silenciosa: true }),
+  () => aceptarAbierto.value || rechazarAbierto.value,
+)
 
 onMounted(() => {
   void reload()

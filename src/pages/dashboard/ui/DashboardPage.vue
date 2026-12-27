@@ -52,6 +52,8 @@ import {
 } from '@/entities/appointment'
 import { useSolicitudesRecibidas } from '@/entities/solicitud'
 import { useRiesgoProximasCitas } from '@/entities/riesgo'
+import { useAlHaberAlertas } from '@/entities/alerta'
+import type { OpcionesRecarga } from '@/shared/lib/recarga'
 
 /** Mínimo entre refetches automáticos al volver el foco a la pestaña. */
 const REFETCH_MIN_MS = 30_000
@@ -65,14 +67,14 @@ const solicitudesRecibidas = useSolicitudesRecibidas()
 const router = useRouter()
 
 /** Las citas cambiaron (o pudieron cambiar): se vuelven a pedir los tres rangos y las sin cerrar. */
-function recargarCitas(): void {
-  void todayAppointments.reload()
-  void proximasCitas.reload()
-  void historialCitas.reload()
-  void citasSinCerrar.reload()
+function recargarCitas(opciones?: OpcionesRecarga): void {
+  void todayAppointments.reload(opciones)
+  void proximasCitas.reload(opciones)
+  void historialCitas.reload(opciones)
+  void citasSinCerrar.reload(opciones)
   // Confirmar, cancelar o reagendar cambia el riesgo de la cita.
-  void riesgoProximas.reload()
-  riesgoAusencia.value?.recargar()
+  void riesgoProximas.reload(opciones)
+  void riesgoAusencia.value?.recargar(opciones)
 }
 
 // ---------------------------------------------------------------------------
@@ -140,6 +142,13 @@ function abrirVoucher(appointment: Appointment): void {
   citaSeleccionada.value = { ...appointment }
   voucherAbierto.value = true
 }
+
+// US-05: un paciente confirmó, canceló o pidió otra hora. Con el modal o el
+// voucher abiertos se espera a que se cierren.
+useAlHaberAlertas(
+  () => recargarCitas({ silenciosa: true }),
+  () => nuevaCitaAbierta.value || voucherAbierto.value,
+)
 
 // Cambios que no pasan por esta pestaña (otra pestaña, otra persona, el
 // paciente cuando exista US-02.07, o cruzar la medianoche): se recarga al
@@ -249,7 +258,7 @@ onBeforeUnmount(() => {
     :is-open="voucherAbierto"
     :appointment="citaSeleccionada"
     @close="voucherAbierto = false"
-    @changed="recargarCitas"
+    @changed="recargarCitas()"
   />
 </template>
 
