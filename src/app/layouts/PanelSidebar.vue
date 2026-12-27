@@ -18,7 +18,7 @@ import BaseAvatar from '@/shared/ui/BaseAvatar.vue'
 import BaseLogo from '@/shared/ui/BaseLogo.vue'
 import { roleLabel, useSessionStore } from '@/entities/session'
 import { useSolicitudesRecibidas } from '@/entities/solicitud'
-import { useResumenAlertas } from '@/entities/alerta'
+import { useDispositivoPush, useResumenAlertas } from '@/entities/alerta'
 import { ContactarSoporteModal } from '@/features/contactar-soporte'
 import { cerrarSesion } from '@/app/router/cerrarSesion'
 import ConfirmarCerrarSesion from './ConfirmarCerrarSesion.vue'
@@ -27,6 +27,7 @@ const router = useRouter()
 const session = useSessionStore()
 const recibidas = useSolicitudesRecibidas()
 const alertas = useResumenAlertas()
+const push = useDispositivoPush()
 
 const user = computed(() => session.currentUser)
 /** Nombre para el perfil; si el backend no mandó nombre, el correo. */
@@ -34,12 +35,20 @@ const displayName = computed(() => user.value?.name.trim() || user.value?.email 
 
 /** Muestra la confirmación antes de cerrar sesión. */
 const confirmarSalir = ref(false)
+const cerrando = ref(false)
 
 function salir(): void {
   confirmarSalir.value = true
 }
 
-function confirmarCierre(): void {
+/**
+ * Cierre a propósito: deja de avisar en este dispositivo antes de borrar el token
+ * (US-05). Un token vencido no pasa por aquí, así que no da de baja nada.
+ */
+async function confirmarCierre(): Promise<void> {
+  if (cerrando.value) return
+  cerrando.value = true
+  await push.alCerrarSesion()
   cerrarSesion(router)
 }
 

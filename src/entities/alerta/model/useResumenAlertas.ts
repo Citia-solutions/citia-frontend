@@ -2,6 +2,7 @@ import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
 import { getResumenAlertas, postAlertasLeidas } from '../api/alertaApi'
 import type { MarcarLeidas } from './types'
+import { useSonidoAlertas } from './useSonidoAlertas'
 
 /** Cada cuánto se consulta el resumen con la pestaña visible (US-05, D2). */
 const INTERVALO_MS = 30_000
@@ -18,10 +19,15 @@ const TOPE_ETIQUETA = 99
  * empezar, cada 30 s y al volver a la pestaña; con la pestaña oculta, nunca. La
  * siguiente consulta se programa al terminar la anterior, así que no se solapan.
  *
+ * Si llegó un aviso nuevo, suena el tono propio (entrega 2, `useSonidoAlertas`). Con
+ * las notificaciones activas, el push llama a `consultarAhora` sin esperar los 30 s.
+ *
  * Un fallo no se muestra ni toca el contador: se reintenta en la próxima. El 401
  * lo resuelve `httpClient` (cierra la sesión), como en cualquier petición.
  */
 export const useResumenAlertas = defineStore('resumenAlertas', () => {
+  const sonido = useSonidoAlertas()
+
   /** null hasta la primera respuesta. */
   const noLeidas = ref<number | null>(null)
   /**
@@ -37,6 +43,8 @@ export const useResumenAlertas = defineStore('resumenAlertas', () => {
   let enCurso: AbortController | null = null
   /** Sube al marcar leídas: una consulta que salió antes trae un número viejo. */
   let version = 0
+  /** Pidieron consultar con otra en curso, que pudo salir antes de lo nuevo. */
+  let repetir = false
 
   function visible(): boolean {
     return document.visibilityState === 'visible'
@@ -57,6 +65,7 @@ export const useResumenAlertas = defineStore('resumenAlertas', () => {
     try {
       const resumen = await getResumenAlertas(control.signal)
       if (enCurso !== control || versionPedida !== version) return
+      const primera = anterior === null
       const hayNuevas =
         anterior !== null &&
         ((resumen.ultimaEn !== null && resumen.ultimaEn !== anterior.ultimaEn) ||
@@ -64,6 +73,9 @@ export const useResumenAlertas = defineStore('resumenAlertas', () => {
       anterior = { ultimaEn: resumen.ultimaEn }
       noLeidas.value = resumen.noLeidas
       if (hayNuevas) novedades.value += 1
+      // Lo que ya estaba al entrar no suena.
+      if (primera) sonido.marcarVisto(resumen.ultimoAvisoEn)
+      else sonido.alConsultar(resumen.ultimoAvisoEn)
     } catch {
       // Sin aviso: se conserva el último contador y se vuelve a intentar.
     } finally {
@@ -71,9 +83,21 @@ export const useResumenAlertas = defineStore('resumenAlertas', () => {
       // Si se detuvo (o se volvió a iniciar) mientras tanto, esta ya no manda.
       if (enCurso === control) {
         enCurso = null
-        programar()
+        if (repetir) {
+          repetir = false
+          void consultar()
+        } else {
+          programar()
+        }
       }
     }
+  }
+
+  /** Llegó un push: no se esperan los 30 s. Con la pestaña oculta, lo hará al volver. */
+  function consultarAhora(): void {
+    if (!activo || !visible()) return
+    if (enCurso) repetir = true
+    else void consultar()
   }
 
   function alCambiarVisibilidad(): void {
@@ -95,6 +119,7 @@ export const useResumenAlertas = defineStore('resumenAlertas', () => {
     document.removeEventListener('visibilitychange', alCambiarVisibilidad)
     enCurso?.abort()
     enCurso = null
+    repetir = false
     anterior = null
     noLeidas.value = null
   }
@@ -113,5 +138,5 @@ export const useResumenAlertas = defineStore('resumenAlertas', () => {
     return noLeidas.value > TOPE_ETIQUETA ? `${TOPE_ETIQUETA}+` : String(noLeidas.value)
   })
 
-  return { noLeidas, novedades, etiqueta, iniciar, detener, marcarLeidas }
+  return { noLeidas, novedades, etiqueta, iniciar, detener, consultarAhora, marcarLeidas }
 })
