@@ -1,5 +1,6 @@
 import { computed, ref } from 'vue'
 import { HttpError } from '@/shared/api/httpClient'
+import type { OpcionesRecarga } from '@/shared/lib/recarga'
 import { getAppointmentsInRange, type AgendaAppointment } from '@/entities/appointment'
 import { getRiesgoCitas, rangoDesdeHoy, type RiesgoCita } from '@/entities/riesgo'
 
@@ -59,11 +60,12 @@ export function useRiesgoAusencia() {
   /** Bajo: solo se cuentan y se despliegan a pedido. */
   const enOrden = computed(() => filas.value.filter((f) => f.riesgo.nivel === 'bajo'))
 
-  async function cargar(): Promise<void> {
+  async function cargar(opciones: OpcionesRecarga = {}): Promise<void> {
+    const silenciosa = opciones.silenciosa === true && loaded.value && !loading.value
     const peticion = ++ultimaPeticion
     ultimoPedidoMs = Date.now()
     const r = rangoDesdeHoy(DIAS_RANGO[rango.value])
-    loading.value = true
+    loading.value = !silenciosa
     try {
       const [riesgo, agenda] = await Promise.all([
         getRiesgoCitas(r.desde, r.hasta),
@@ -81,6 +83,7 @@ export function useRiesgoAusencia() {
       error.value = null
     } catch (e) {
       if (peticion !== ultimaPeticion) return
+      if (silenciosa) return
       error.value = mensajeDeCarga(e)
     } finally {
       if (peticion === ultimaPeticion) loading.value = false

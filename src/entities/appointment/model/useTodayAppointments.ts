@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
 import { HttpError } from '@/shared/api/httpClient'
+import type { OpcionesRecarga } from '@/shared/lib/recarga'
 import { getTodayAppointments } from '../api/appointmentApi'
 import type { Appointment } from './types'
 
@@ -39,10 +40,11 @@ export const useTodayAppointments = defineStore('todayAppointments', () => {
   /** Momento en que se lanzó la última petición (para `reloadIfStale`). */
   let ultimoPedidoMs = 0
 
-  async function reload(): Promise<void> {
+  async function reload(opciones: OpcionesRecarga = {}): Promise<void> {
+    const silenciosa = opciones.silenciosa === true && loaded.value && !loading.value
     const peticion = ++ultimaPeticion
     ultimoPedidoMs = Date.now()
-    loading.value = true
+    loading.value = !silenciosa
     try {
       const lista = await getTodayAppointments()
       // Si mientras tanto se pidió otra, gana la última: esta respuesta es vieja.
@@ -53,6 +55,7 @@ export const useTodayAppointments = defineStore('todayAppointments', () => {
       error.value = null
     } catch (e) {
       if (peticion !== ultimaPeticion) return
+      if (silenciosa) return
       // Si ya había datos, se conservan: el error se muestra como aviso encima.
       error.value = mensajeDeCarga(e)
     } finally {

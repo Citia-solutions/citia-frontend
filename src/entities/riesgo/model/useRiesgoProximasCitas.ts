@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
 import { HttpError } from '@/shared/api/httpClient'
+import type { OpcionesRecarga } from '@/shared/lib/recarga'
 import { getRiesgoCitas } from '../api/riesgoApi'
 import { rangoDesdeHoy } from './rango'
 import type { NivelRiesgo, RiesgoCita } from './types'
@@ -43,11 +44,12 @@ export const useRiesgoProximasCitas = defineStore('riesgoProximasCitas', () => {
     return porCita.value.get(citaId)?.nivel ?? null
   }
 
-  async function reload(): Promise<void> {
+  async function reload(opciones: OpcionesRecarga = {}): Promise<void> {
+    const silenciosa = opciones.silenciosa === true && loaded.value && !loading.value
     const peticion = ++ultimaPeticion
     ultimoPedidoMs = Date.now()
     const rango = rangoDesdeHoy(2)
-    loading.value = true
+    loading.value = !silenciosa
     try {
       const respuesta = await getRiesgoCitas(rango.desde, rango.hasta)
       if (peticion !== ultimaPeticion) return
@@ -59,6 +61,7 @@ export const useRiesgoProximasCitas = defineStore('riesgoProximasCitas', () => {
       error.value = null
     } catch (e) {
       if (peticion !== ultimaPeticion) return
+      if (silenciosa) return
       error.value =
         e instanceof HttpError && e.status === 401
           ? 'Tu sesión expiró. Vuelve a iniciar sesión.'

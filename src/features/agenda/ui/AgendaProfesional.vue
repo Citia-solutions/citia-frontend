@@ -81,6 +81,19 @@ function cambiarVista(nueva: VistaAgenda): void {
   pedirRango()
 }
 
+/**
+ * Deja a la vista el día de una cita (enlace directo, US-05): su semana, o la
+ * lista si su rango ya lo incluye.
+ */
+function mostrarDia(fecha: string): void {
+  if (vista.value === 'lista' && fecha >= desdeLista.value && fecha <= hastaLista.value) return
+  vista.value = 'semana'
+  lunes.value = inicioDeSemana(fecha)
+  pedirRango()
+}
+
+defineExpose({ mostrarDia })
+
 /** Atajos de la vista lista: desde hoy, N días (inclusivo). */
 function proximosDias(n: number): void {
   desdeLista.value = hoy

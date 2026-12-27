@@ -3,7 +3,7 @@
 ## Propósito
 
 Entidades de negocio con su estado global: `session` (usuario autenticado), `appointment`,
-`recordatorio`, `solicitud` y `riesgo` (ver "Otros slices").
+`recordatorio`, `solicitud`, `riesgo` y `alerta` (ver "Otros slices").
 
 ## Estructura de `session`
 
@@ -123,6 +123,17 @@ interface AuthUser {
   alto), `contarPorNivel` / `textoConteo`, el store `useRiesgoProximasCitas` (hoy y mañana: card y marcas del
   Resumen; `activo` null hasta la primera respuesta) y `MarcaRiesgo`. Con `activo: false` no se muestra nada.
   Nombra en español. No importa de `appointment` (los tipos de cita los cruza quien la usa).
+- `alerta/` — US-05 (entrega 1a): alertas al profesional por lo que hacen los pacientes. `getAlertas(estado, cursor)`,
+  `textoDeAlerta` (el texto lo pone el front; un tipo desconocido da uno genérico; el riesgo alto habla de la **cita**, sin
+  nombre), y dos piezas que usan las pantallas:
+  - `useResumenAlertas`: `noLeidas` (null hasta la primera respuesta), `etiqueta` de la píldora ("99+"), `novedades` (sube
+    cuando una consulta trae algo nuevo), `marcarLeidas`. `iniciar()` / `detener()` los llama **solo** `PanelLayout`: un
+    temporizador, sin consultas solapadas, ninguna con la pestaña oculta. Un fallo no se muestra ni toca el contador.
+  - `useAlHaberAlertas(refrescar, ocupado?)`: refresca lo que está a la vista cuando hay novedades; con `ocupado()` en
+    true espera y refresca una sola vez al liberarse.
+
+Los stores de citas y de riesgo aceptan `reload({ silenciosa: true })` (`OpcionesRecarga`, `shared/lib/recarga.ts`): con
+datos a la vista, sin "Actualizando…" y sin aviso si falla.
 
 ## Reglas
 
