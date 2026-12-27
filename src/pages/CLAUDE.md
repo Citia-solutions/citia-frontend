@@ -20,6 +20,9 @@ src/pages/
 ├── solicitudes/
 │   └── ui/
 │       └── SolicitudesPage.vue  # Bandeja de solicitudes + enlace de agenda
+├── alertas/
+│   └── ui/
+│       └── AlertasPage.vue      # Historial de alertas (US-05); compone features/ver-alertas
 ├── recordatorios/
 │   └── ui/
 │       └── RecordatoriosPage.vue # Configuración de recordatorios por correo (US-03)
@@ -57,8 +60,9 @@ src/pages/
 | `/terminos`    | `TerminosPage`    | No            | Ruta `terminos` (US-11), path `RUTA_TERMINOS` de `shared/config/terminosPaciente.ts`. Pública, sin layout, sin llamadas a la API y sin recursos de terceros (el logo es un PNG del sitio). Ver [Términos del paciente](#términos-del-paciente-terminos) |
 | `/cita` (`#<token>`) | `CitaPacientePage` | No | Ruta `citaPaciente`. Pública, sin layout, móvil primero. El token va en el **fragmento**: la página lo lee de `route.hash`, lo pasa en memoria al feature y lo borra con `router.replace({ hash: '' })` (no con un `replaceState` a mano: vue-router lo reescribiría). Sin token → "enlace no válido" sin llamar a la API. **Vigila `route.hash`**: un fragmento nuevo con la página abierta (otro enlace en la misma pestaña, sin recarga) se trata igual que al abrir y remonta el feature con `:key` (descarta todo lo anterior; solo GET) |
 | `/`            | `DashboardPage`   | Sí            | Hija de `PanelLayout`; redirige a `/login?redirect=/` si no auth |
-| `/agenda`      | `AgendaPage`      | Sí            | Hija de `PanelLayout` |
+| `/agenda`      | `AgendaPage`      | Sí            | Hija de `PanelLayout`. `?cita=<id>` (US-05): `useCitaEnlazada` (`features/agenda`) pide la cita y la página posiciona la semana y abre el voucher; al cerrarlo, `router.replace` quita el parámetro. Con *Nueva cita* abierta espera a que se cierre. 404 / 400 → aviso y agenda normal |
 | `/solicitudes` | `SolicitudesPage` | Sí            | Hija de `PanelLayout` |
+| `/alertas`     | `AlertasPage`     | Sí            | Hija de `PanelLayout` (US-05); compone `features/ver-alertas` |
 | `/recordatorios` | `RecordatoriosPage` | Sí          | Hija de `PanelLayout`; compone `features/configurar-recordatorios` |
 | `/perfil`      | `PerfilPage`      | Sí            | Ruta `perfil`, hija de `PanelLayout` (US-10). Pestañas como estado local, sin rutas hijas ni query (ver [Mi perfil](#mi-perfil-perfil)) |
 | `/:pathMatch(.*)*` | `NoEncontradaPage` | No         | Ruta `noEncontrada`: cualquier URL que no calce con otra. Pública, sin layout |
@@ -110,6 +114,10 @@ de `shared/config/terminosPaciente.ts`.
 `useHistorialCitas`) al montar, al crear una cita, cuando el voucher emite `changed` (reagendar,
 cancelar, confirmar, asistió, no asistió) y al volver a la pestaña (cada 30 s como mucho). El conteo de
 solicitudes lo refresca `PanelLayout`; el dashboard solo pide `refreshIfStale(30 s)` al montarse.
+
+Desde US-05, también cuando llega una alerta nueva: `useAlHaberAlertas` (`entities/alerta`) con
+`reload({ silenciosa: true })`, que no muestra "Actualizando…" ni avisa si falla. Con *Nueva cita* o el voucher
+abiertos espera a que se cierren. `AgendaPage` hace lo mismo.
 
 ## Convenciones
 

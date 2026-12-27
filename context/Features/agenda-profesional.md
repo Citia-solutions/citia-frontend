@@ -69,6 +69,7 @@ guarda el rango pedido y **refrescar = volver a pedir el rango**. Mismas reglas 
 | Crear una cita desde "+ Nueva cita" | `reload()` |
 | Reagendar, cancelar, confirmar o registrar asistencia desde el voucher | `reload()` al recibir `changed` |
 | Volver a la pestaña | `reloadIfStale(30 s)` |
+| Llega una alerta nueva (US-05) | `reload({ silenciosa: true })`; con un modal abierto, al cerrarlo — ver [alertas](alertas.md) |
 
 - Una respuesta fuera de orden se descarta (gana el último pedido).
 - Al navegar de semana no se vuelve al esqueleto: se ve "Actualizando…" sobre la semana anterior.
