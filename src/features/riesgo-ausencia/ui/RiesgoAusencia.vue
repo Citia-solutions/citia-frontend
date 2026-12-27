@@ -159,7 +159,7 @@ onBeforeUnmount(() => {
     <!-- Error sin datos -->
     <div v-else-if="error && !loaded" class="ra__state" role="alert">
       <p class="ra__state-text">{{ error }}</p>
-      <button type="button" class="ra__state-action" @click="cargar">Reintentar</button>
+      <button type="button" class="ra__state-action" @click="cargar()">Reintentar</button>
     </div>
 
     <!-- Cálculo apagado en el backend: solo un texto discreto -->
@@ -170,7 +170,7 @@ onBeforeUnmount(() => {
     <template v-else-if="loaded">
       <div v-if="error" class="ra__warning" role="alert">
         <span>{{ error }} Mostramos el último cálculo.</span>
-        <button type="button" class="ra__warning-action" :disabled="loading" @click="cargar">Reintentar</button>
+        <button type="button" class="ra__warning-action" :disabled="loading" @click="cargar()">Reintentar</button>
       </div>
 
       <p v-if="filas.length === 0" class="ra__state-text ra__vacio">No hay citas por delante en este rango.</p>

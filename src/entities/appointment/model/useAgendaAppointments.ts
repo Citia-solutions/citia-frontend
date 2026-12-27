@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
 import { HttpError } from '@/shared/api/httpClient'
+import type { OpcionesRecarga } from '@/shared/lib/recarga'
 import { getAppointmentsInRange } from '../api/appointmentApi'
 import type { AgendaAppointment } from './types'
 
@@ -41,11 +42,12 @@ export const useAgendaAppointments = defineStore('agendaAppointments', () => {
   let ultimaPeticion = 0
   let ultimoPedidoMs = 0
 
-  async function reload(): Promise<void> {
+  async function reload(opciones: OpcionesRecarga = {}): Promise<void> {
     if (!desde.value || !hasta.value) return
+    const silenciosa = opciones.silenciosa === true && loaded.value && !loading.value
     const peticion = ++ultimaPeticion
     ultimoPedidoMs = Date.now()
-    loading.value = true
+    loading.value = !silenciosa
     try {
       const lista = await getAppointmentsInRange(desde.value, hasta.value)
       if (peticion !== ultimaPeticion) return
@@ -55,6 +57,7 @@ export const useAgendaAppointments = defineStore('agendaAppointments', () => {
       error.value = null
     } catch (e) {
       if (peticion !== ultimaPeticion) return
+      if (silenciosa) return
       error.value = mensajeDeCarga(e)
     } finally {
       if (peticion === ultimaPeticion) loading.value = false
