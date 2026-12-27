@@ -51,6 +51,7 @@ src/shared/
 │                         # formatearMomentoCorto. Días 'YYYY-MM-DD': fechaCalendario (mediodía
 │                         # UTC, solo para formatear), partesDeFecha, aFechaISO, diasDelMes,
 │                         # sumarDias, diferenciaDias, diaDeLaSemana, inicioDeSemana (lunes), …
+│   └── recarga.ts        # OpcionesRecarga: `silenciosa` para los refrescos que el usuario no pidió (US-05)
 │   └── rut.ts            # Validación y formato del RUT (DTF-05)
 ├── assets/
 │   └── marca/            # logotipo-negativo.png (588×120) e isotipo-negativo.png (132×96):

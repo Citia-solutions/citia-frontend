@@ -3,8 +3,8 @@
 // vistas autenticadas). Marca + nombre de la clínica, navegación y perfil con
 // "Cerrar sesión".
 //
-// Solo muestra lo que funciona: Resumen, Agenda, Solicitudes y Recordatorios.
-// La píldora de Solicitudes es real: cuántas esperan respuesta. Usuario, rol y
+// Solo muestra lo que funciona. Las píldoras son reales: cuántas solicitudes
+// esperan respuesta y cuántas alertas están sin leer (US-05). Usuario, rol y
 // clínica salen de la sesión (respuesta del login, restaurada al recargar, y
 // refrescada por Mi Perfil: el nombre cambia sin recargar).
 //
@@ -18,6 +18,7 @@ import BaseAvatar from '@/shared/ui/BaseAvatar.vue'
 import BaseLogo from '@/shared/ui/BaseLogo.vue'
 import { roleLabel, useSessionStore } from '@/entities/session'
 import { useSolicitudesRecibidas } from '@/entities/solicitud'
+import { useResumenAlertas } from '@/entities/alerta'
 import { ContactarSoporteModal } from '@/features/contactar-soporte'
 import { cerrarSesion } from '@/app/router/cerrarSesion'
 import ConfirmarCerrarSesion from './ConfirmarCerrarSesion.vue'
@@ -25,6 +26,7 @@ import ConfirmarCerrarSesion from './ConfirmarCerrarSesion.vue'
 const router = useRouter()
 const session = useSessionStore()
 const recibidas = useSolicitudesRecibidas()
+const alertas = useResumenAlertas()
 
 const user = computed(() => session.currentUser)
 /** Nombre para el perfil; si el backend no mandó nombre, el correo. */
@@ -101,10 +103,26 @@ const soporteAbierto = ref(false)
         </span>
       </RouterLink>
 
-      <RouterLink :to="{ name: 'recordatorios' }" class="sidebar__item" active-class="sidebar__item--active">
+      <RouterLink
+        :to="{ name: 'alertas' }"
+        class="sidebar__item"
+        active-class="sidebar__item--active"
+        title="Alertas"
+        :aria-label="alertas.etiqueta ? `Alertas: ${alertas.etiqueta} sin leer` : 'Alertas'"
+      >
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
           <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />
           <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
+        </svg>
+        <span>Alertas</span>
+        <span v-if="alertas.etiqueta" class="sidebar__pill">{{ alertas.etiqueta }}</span>
+      </RouterLink>
+
+      <!-- Sobre: los recordatorios salen por correo (la campana es de Alertas). -->
+      <RouterLink :to="{ name: 'recordatorios' }" class="sidebar__item" active-class="sidebar__item--active">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="3" y="5" width="18" height="14" rx="2" />
+          <path d="m3 7 9 6 9-6" />
         </svg>
         <span>Recordatorios</span>
       </RouterLink>
@@ -250,7 +268,7 @@ const soporteAbierto = ref(false)
 .sidebar__item span:first-of-type {
   flex: 1;
 }
-/* Contador informativo (solicitudes por responder), no una alerta. */
+/* Contador: solicitudes por responder y alertas sin leer. */
 .sidebar__pill {
   display: inline-flex;
   align-items: center;

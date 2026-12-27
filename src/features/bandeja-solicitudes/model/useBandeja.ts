@@ -1,5 +1,6 @@
 import { ref } from 'vue'
 import { HttpError } from '@/shared/api/httpClient'
+import type { OpcionesRecarga } from '@/shared/lib/recarga'
 import {
   getSolicitudes,
   useSolicitudesRecibidas,
@@ -36,11 +37,12 @@ export function useBandeja() {
   let ultimaPeticion = 0
   let ultimoPedidoMs = 0
 
-  async function reload(): Promise<void> {
+  async function reload(opciones: OpcionesRecarga = {}): Promise<void> {
+    const silenciosa = opciones.silenciosa === true && loaded.value && !loading.value
     const peticion = ++ultimaPeticion
     const pedido = estado.value
     ultimoPedidoMs = Date.now()
-    loading.value = true
+    loading.value = !silenciosa
     try {
       const lista = await getSolicitudes(pedido)
       if (peticion !== ultimaPeticion) return
@@ -50,6 +52,7 @@ export function useBandeja() {
       if (pedido === 'recibida') recibidas.reportar(lista.length)
     } catch (e) {
       if (peticion !== ultimaPeticion) return
+      if (silenciosa) return
       error.value = mensajeDeCarga(e)
     } finally {
       if (peticion === ultimaPeticion) loading.value = false

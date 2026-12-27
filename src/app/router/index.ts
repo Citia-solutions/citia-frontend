@@ -4,6 +4,7 @@ import { LoginPage } from '@/pages/login'
 import { DashboardPage } from '@/pages/dashboard'
 import { AgendaPage } from '@/pages/agenda'
 import { SolicitudesPage } from '@/pages/solicitudes'
+import { AlertasPage } from '@/pages/alertas'
 import { RecordatoriosPage } from '@/pages/recordatorios'
 import { HorarioPage } from '@/pages/horario'
 import { PerfilPage } from '@/pages/perfil'
@@ -69,8 +70,11 @@ const routes: RouteRecordRaw[] = [
     meta: { requiresAuth: true },
     children: [
       { path: '', name: 'home', component: DashboardPage },
+      // `?cita=<id>` abre el voucher de esa cita (US-05).
       { path: 'agenda', name: 'agenda', component: AgendaPage },
       { path: 'solicitudes', name: 'solicitudes', component: SolicitudesPage },
+      // Alertas por lo que hacen los pacientes (US-05).
+      { path: 'alertas', name: 'alertas', component: AlertasPage },
       // Horario de atención del profesional: habitual y semanas distintas.
       { path: 'horario', name: 'horario', component: HorarioPage },
       // Configuración de los recordatorios por correo del profesional (US-03).

@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
 import { HttpError } from '@/shared/api/httpClient'
+import type { OpcionesRecarga } from '@/shared/lib/recarga'
 import { getUnclosedAppointments, type AgendaAppointment } from '@/entities/appointment'
 
 /**
@@ -20,10 +21,11 @@ export const useCitasSinCerrar = defineStore('dashboardCitasSinCerrar', () => {
   let ultimaPeticion = 0
   let ultimoPedidoMs = 0
 
-  async function reload(): Promise<void> {
+  async function reload(opciones: OpcionesRecarga = {}): Promise<void> {
+    const silenciosa = opciones.silenciosa === true && loaded.value && !loading.value
     const peticion = ++ultimaPeticion
     ultimoPedidoMs = Date.now()
-    loading.value = true
+    loading.value = !silenciosa
     try {
       const lista = await getUnclosedAppointments()
       if (peticion !== ultimaPeticion) return
@@ -32,6 +34,7 @@ export const useCitasSinCerrar = defineStore('dashboardCitasSinCerrar', () => {
       error.value = null
     } catch (e) {
       if (peticion !== ultimaPeticion) return
+      if (silenciosa) return
       error.value =
         e instanceof HttpError && e.status === 401
           ? 'Tu sesión expiró. Vuelve a iniciar sesión.'

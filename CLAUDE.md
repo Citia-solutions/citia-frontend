@@ -21,8 +21,9 @@ Lo que existe hoy:
 |------|--------|------|
 | `/login` | Login con clínica + correo + contraseña y "Mantener sesión iniciada". Sin Google OAuth ni recuperación de contraseña | No |
 | `/` | **Resumen** (dashboard): topbar con conteos y "+ Nueva cita", cuatro tarjetas con datos reales (citas hoy, próxima cita, próximos 7 días, solicitudes por responder), "Citas de hoy", "Citas por semana" y resumen de recordatorios. Desde la Fase 6: *Citas pasadas sin cerrar* (US-08) y, en US-07.02, dos pestañas locales (*Resumen* y **Riesgo de ausencia**: citas por delante de hoy y mañana o 7 días con nivel, motivos y sugerencia), el card *Citas en riesgo* y la marca de riesgo medio / alto en "Citas de hoy". Siempre "citas en riesgo", nunca "pacientes con riesgo" | Sí |
-| `/agenda` | Agenda del profesional: semana + lista por rango, "Nueva cita" y voucher | Sí |
+| `/agenda` | Agenda del profesional: semana + lista por rango, "Nueva cita" y voucher. `?cita=<id>` (US-05) lleva a la semana de esa cita y abre su voucher; al cerrarlo, el parámetro sale de la URL | Sí |
 | `/solicitudes` | Bandeja de solicitudes (aceptar / rechazar): las nuevas del enlace de agenda y, desde la Fase 3, los pedidos de otra hora del enlace del recordatorio ("Pide otra hora"; aceptar mueve la cita) y la pestaña Descartadas. Botón para copiar el enlace de agenda | Sí |
+| `/alertas` | **Alertas** (US-05, entrega 1a): historial de lo que hicieron los pacientes, con filtro *Todas / No leídas*, *Cargar más* y *Marcar todas como leídas*. Cada una lleva a su cita (`/agenda?cita=<id>`) o a `/solicitudes`. El contador de no leídas va en el sidebar | Sí |
 | `/recordatorios` | Configuración de los recordatorios por correo (US-03) | Sí |
 | `/horario` | **Horario** (US-12): horario de atención habitual por día y semanas con horario distinto | Sí |
 | `/perfil` | **Mi perfil** (Fase 7, US-10): pestañas locales *Información personal* (nombre y especialidad editables; correo, rol, organización y enlace de agenda en lectura), *Suscripción* (solo el administrador) y *Seguridad* (cambio de contraseña), más el botón *Contactar soporte* | Sí |
@@ -46,6 +47,11 @@ Lo que existe hoy:
   (`PanelSidebar.vue`) muestra la clínica, la navegación, la sección **CUENTA** (*Mi perfil* y *Contactar
   soporte*, que abre el modal de `features/contactar-soporte` en cualquier pantalla del panel), el usuario y
   su rol —un enlace a *Mi perfil*— y **Cerrar sesión**, fuera de ese enlace.
+- **Alertas (US-05):** `useResumenAlertas` (`entities/alerta`) consulta `GET /alertas/resumen` cada 30 s, **solo con la
+  pestaña visible**, y al volver a ella; lo inicia y lo detiene `PanelLayout`. Si trae algo nuevo, el contador de
+  Solicitudes, el Resumen, la Agenda, la bandeja y `/alertas` se recargan con `useAlHaberAlertas`, sin "Actualizando…" y
+  esperando si hay un modal abierto. Es la única consulta periódica del panel; no agregues otra. Detalle en
+  `context/Features/alertas.md`.
 - **Roles:** el backend emite solo `ADMINISTRADOR` y `PROFESIONAL`, que el front traduce a
   `UserRole = 'admin' | 'profesional'` (`entities/session/model/types.ts`). No hay más roles. El front
   ramifica por rol en **un solo lugar**: la pestaña *Suscripción* de *Mi perfil*, solo con
@@ -111,7 +117,7 @@ src/
 ├── app/          # Arranque y configuración global: router (+ guard y cerrarSesion), providers
 │                 # (Pinia, router, handler del 401), layouts del panel, estilos raíz
 ├── pages/        # Composición de pantallas: login, dashboard, agenda, solicitudes,
-│                 # recordatorios, perfil (Mi perfil), ficha-paciente (/pacientes/:id), agendar-cita (pública), cita-paciente
+│                 # alertas, recordatorios, perfil (Mi perfil), ficha-paciente (/pacientes/:id), agendar-cita (pública), cita-paciente
 │                 # (pública, /cita), terminos (pública, /terminos), no-encontrada (404)
 ├── features/     # Casos de uso (ui + model + api):
 │   ├── auth/                      # login
@@ -125,6 +131,7 @@ src/
 │   ├── ver-ficha-paciente/        # ficha del paciente (US-08): GET /pacientes/:id y /pacientes/:id/citas
 │   ├── riesgo-ausencia/           # pestaña "Riesgo de ausencia" del Resumen (US-07.02)
 │   ├── bandeja-solicitudes/       # aceptar / rechazar solicitudes (nuevas y de otra hora)
+│   ├── ver-alertas/               # historial de alertas y marcarlas como leídas (US-05)
 │   ├── compartir-enlace-agenda/   # copiar el enlace /agendar-cita/:tenantSlug
 │   ├── configurar-recordatorios/  # configuración de recordatorios por correo
 │   ├── configurar-horario/  # horario de atención: habitual y semanas distintas (US-12)
@@ -134,7 +141,8 @@ src/
 │   ├── ver-suscripcion/           # Mi perfil, solo administrador: GET /organizacion/suscripcion
 │   ├── cambiar-contrasena/        # Mi perfil: PUT /usuarios/me/contrasena y reemplazo del token
 │   └── contactar-soporte/         # modal "Contactar soporte" (POST /soporte/mensajes): Mi perfil y sidebar
-├── entities/     # Entidades de negocio: session, appointment, recordatorio, solicitud, riesgo (US-07.02), horario (US-12)
+├── entities/     # Entidades de negocio: session, appointment, recordatorio, solicitud, riesgo (US-07.02), horario (US-12),
+│                 # alerta (US-05)
 └── shared/       # api (httpClient, errores de validación), config (bloques horarios, zona horaria,
                   # términos del paciente), lib (authToken, fecha, rut), ui (componentes Base*)
 ```
@@ -204,7 +212,7 @@ tienen `CLAUDE.md` propio: su contrato y sus decisiones están en `context/Featu
 | Agente         | Dominio                                                                    | Contexto                                      |
 |----------------|----------------------------------------------------------------------------|-----------------------------------------------|
 | `auth-agent`   | `src/features/auth/` (login y su contrato con la sesión)                   | `src/features/auth/CLAUDE.md`                 |
-| `ui-agent`     | `src/pages/`, `src/shared/ui/` y los features del panel y del flujo público: `dashboard`, `agenda`, `crear-cita`, `gestionar-cita`, `bandeja-solicitudes`, `compartir-enlace-agenda`, `configurar-recordatorios`, `configurar-horario`, `ver-ficha-paciente`, `riesgo-ausencia`, y los de *Mi perfil*: `editar-perfil`, `ver-suscripcion`, `cambiar-contrasena`, `contactar-soporte` | `src/pages/CLAUDE.md` + `context/Features/<feature>.md` (los de *Mi perfil*, `perfil-cuenta.md`; `ver-ficha-paciente`, `ficha-paciente.md`; `riesgo-ausencia`, `riesgo-cita.md`) |
+| `ui-agent`     | `src/pages/`, `src/shared/ui/` y los features del panel y del flujo público: `dashboard`, `agenda`, `crear-cita`, `gestionar-cita`, `bandeja-solicitudes`, `compartir-enlace-agenda`, `configurar-recordatorios`, `configurar-horario`, `ver-ficha-paciente`, `riesgo-ausencia`, `ver-alertas`, y los de *Mi perfil*: `editar-perfil`, `ver-suscripcion`, `cambiar-contrasena`, `contactar-soporte` | `src/pages/CLAUDE.md` + `context/Features/<feature>.md` (los de *Mi perfil*, `perfil-cuenta.md`; `ver-ficha-paciente`, `ficha-paciente.md`; `riesgo-ausencia`, `riesgo-cita.md`; `ver-alertas`, `alertas.md`) |
 | `shared-agent` | `src/shared/` (salvo `ui/`), `src/entities/` y `src/app/` (router, guard, providers, layouts, estilos), más `public/_redirects` y `.env.example` | `src/shared/CLAUDE.md` + `src/entities/CLAUDE.md` |
 
 Cada carpeta de `src/` tiene un solo dueño. Un cambio que cruza dominios (p. ej. un campo nuevo en una

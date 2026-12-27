@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
 import { HttpError } from '@/shared/api/httpClient'
+import type { OpcionesRecarga } from '@/shared/lib/recarga'
 import { fechaEnClinicaISO } from '@/shared/lib/fecha'
 import { getAppointmentsInRange, type AgendaAppointment } from '@/entities/appointment'
 import { rangoProximosDias, rangoUltimasSemanas, type RangoDias } from './resumen'
@@ -30,12 +31,13 @@ function definirStoreDeRango(id: string, calcularRango: (hoy: string) => RangoDi
     let ultimaPeticion = 0
     let ultimoPedidoMs = 0
 
-    async function reload(): Promise<void> {
+    async function reload(opciones: OpcionesRecarga = {}): Promise<void> {
+      const silenciosa = opciones.silenciosa === true && loaded.value && !loading.value
       const peticion = ++ultimaPeticion
       ultimoPedidoMs = Date.now()
       // "Hoy" en la zona de la clínica: solo decide qué días se piden.
       const rango = calcularRango(fechaEnClinicaISO(new Date()))
-      loading.value = true
+      loading.value = !silenciosa
       try {
         const lista = await getAppointmentsInRange(rango.desde, rango.hasta)
         if (peticion !== ultimaPeticion) return
@@ -46,6 +48,7 @@ function definirStoreDeRango(id: string, calcularRango: (hoy: string) => RangoDi
         error.value = null
       } catch (e) {
         if (peticion !== ultimaPeticion) return
+        if (silenciosa) return
         error.value =
           e instanceof HttpError && e.status === 401
             ? 'Tu sesión expiró. Vuelve a iniciar sesión.'
