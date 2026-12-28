@@ -26,7 +26,7 @@ Lo que existe hoy:
 | `/alertas` | **Alertas** (US-05, entrega 1a): historial de lo que hicieron los pacientes, con filtro *Todas / No leídas*, *Cargar más* y *Marcar todas como leídas*. Cada una lleva a su cita (`/agenda?cita=<id>`) o a `/solicitudes`. El contador de no leídas va en el sidebar | Sí |
 | `/recordatorios` | Configuración de los recordatorios por correo (US-03) | Sí |
 | `/horario` | **Horario** (US-12): horario de atención habitual por día y semanas con horario distinto | Sí |
-| `/perfil` | **Mi perfil** (Fase 7, US-10): pestañas locales *Información personal* (nombre y especialidad editables; correo, rol, organización y enlace de agenda en lectura), *Suscripción* (solo el administrador) y *Seguridad* (cambio de contraseña), más el botón *Contactar soporte* | Sí |
+| `/perfil` | **Mi perfil** (Fase 7, US-10): pestañas locales *Información personal* (nombre y especialidad editables; correo, rol, organización y enlace de agenda en lectura), *Suscripción* (solo el administrador), *Notificaciones* (US-05: las de este dispositivo, sonido y otros dispositivos; `?pestana=notificaciones` la abre) y *Seguridad* (cambio de contraseña), más el botón *Contactar soporte* | Sí |
 | `/pacientes/:id` | **Ficha del paciente** (Fase 6, US-08 reducida): contacto, dos contadores de los últimos 12 meses (*Cambios de hora pedidos por el paciente*, *No confirmó ni llegó*) e historial paginado de sus citas, que abren el voucher. Se entra con *Ver paciente* desde el voucher; sin notas ni lista de pacientes. 404 / id inválido → "Paciente no encontrado" | Sí |
 | `/agendar-cita/:tenantSlug` | Flujo público: el paciente pide hora sin cuenta (`POST /publico/:tenantSlug/solicitudes`). Desde US-11, la casilla enlaza a `/terminos` y envía `terminosVersion` | No |
 | `/cita#<token>` | **Página del paciente** (Fase 3): desde el enlace de su recordatorio ve su hora y la confirma, la cancela o pide otra (`/publico/cita*`, token en la cabecera `X-Enlace-Cita`). El token va en el fragmento, se borra de la URL al abrir y vive solo en memoria. Sin layout. Desde US-11, con `terminosPendientes === true`, la tarjeta *Tus datos y Citia* con «Acepto» (no bloquea las acciones) | No |
@@ -52,6 +52,10 @@ Lo que existe hoy:
   Solicitudes, el Resumen, la Agenda, la bandeja y `/alertas` se recargan con `useAlHaberAlertas`, sin "Actualizando…" y
   esperando si hay un modal abierto. Es la única consulta periódica del panel; no agregues otra. Detalle en
   `context/Features/alertas.md`.
+- **Notificaciones push (US-05, entrega 2):** `public/sw.js` no pasa por Vite ni por el type-check y **no debe tener caché ni
+  `fetch`**. El estado de este dispositivo vive en `useDispositivoPush` y el sonido en `useSonidoAlertas` (`entities/alerta`);
+  los mensajes del service worker los atiende `app/providers/avisosPush.ts`. Todo cierre de sesión **a propósito** llama antes
+  a `alCerrarSesion()`.
 - **Roles:** el backend emite solo `ADMINISTRADOR` y `PROFESIONAL`, que el front traduce a
   `UserRole = 'admin' | 'profesional'` (`entities/session/model/types.ts`). No hay más roles. El front
   ramifica por rol en **un solo lugar**: la pestaña *Suscripción* de *Mi perfil*, solo con
@@ -139,6 +143,7 @@ src/
 │   │                              # y aceptar los términos (US-11)
 │   ├── editar-perfil/             # Mi perfil: GET y PATCH /usuarios/me (nombre, especialidad) y refresco de la sesión
 │   ├── ver-suscripcion/           # Mi perfil, solo administrador: GET /organizacion/suscripcion
+│   ├── configurar-notificaciones/ # Mi perfil: notificaciones y sonido de este dispositivo; invitación del Resumen
 │   ├── cambiar-contrasena/        # Mi perfil: PUT /usuarios/me/contrasena y reemplazo del token
 │   └── contactar-soporte/         # modal "Contactar soporte" (POST /soporte/mensajes): Mi perfil y sidebar
 ├── entities/     # Entidades de negocio: session, appointment, recordatorio, solicitud, riesgo (US-07.02), horario (US-12),

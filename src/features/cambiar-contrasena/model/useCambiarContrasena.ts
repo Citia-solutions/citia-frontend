@@ -1,6 +1,7 @@
 import { computed, reactive, ref } from 'vue'
 import { HttpError } from '@/shared/api/httpClient'
 import { mensajeDelBackend, mensajesDeValidacion } from '@/shared/api/erroresValidacion'
+import { useDispositivoPush } from '@/entities/alerta'
 import { useSessionStore } from '@/entities/session'
 import { cambiarContrasena } from '../api/contrasenaApi'
 import { erroresDelServidor, validarContrasena } from './contrasenaSchema'
@@ -43,6 +44,7 @@ function mensajeDeError(e: unknown): string {
  */
 export function useCambiarContrasena() {
   const session = useSessionStore()
+  const push = useDispositivoPush()
 
   const form = reactive<ContrasenaForm>({ actual: '', nueva: '', confirmacion: '' })
   const tocados = reactive<Record<ContrasenaField, boolean>>({
@@ -106,6 +108,9 @@ export function useCambiarContrasena() {
       try {
         session.replaceToken(accessToken)
         ok.value = CONTRASENA_CAMBIADA
+        // El cambio deja sin notificaciones a todos los dispositivos (US-05):
+        // este se vuelve a registrar con el token nuevo.
+        void push.verificar()
       } catch {
         // No debería pasar (el token es del mismo usuario). La contraseña sí
         // cambió, pero el token guardado es el viejo: el próximo 401 cierra

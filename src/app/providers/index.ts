@@ -4,6 +4,7 @@ import { onUnauthorized } from '@/shared/api/httpClient'
 import { useSessionStore } from '@/entities/session'
 import { router } from '@/app/router'
 import { cerrarSesion } from '@/app/router/cerrarSesion'
+import { atenderAvisosPush } from './avisosPush'
 
 /**
  * Registra los plugins globales de la app. Pinia primero, luego el router.
@@ -14,6 +15,9 @@ import { cerrarSesion } from '@/app/router/cerrarSesion'
 export function registerProviders(app: App): void {
   app.use(createPinia())
   app.use(router)
+
+  // Notificaciones push (US-05): lo que manda el service worker a esta pestaña.
+  atenderAvisosPush(router)
 
   // 401 en una petición autenticada: el backend ya no acepta el token (venció,
   // o se cerró la sesión en otra pestaña). Se cierra la sesión y se vuelve al

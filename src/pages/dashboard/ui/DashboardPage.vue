@@ -42,6 +42,7 @@ import {
 import { ModalNuevaCita, type CitaCreada } from '@/features/crear-cita'
 import { VoucherCita } from '@/features/gestionar-cita'
 import { RiesgoAusencia } from '@/features/riesgo-ausencia'
+import { InvitacionNotificaciones } from '@/features/configurar-notificaciones'
 import { AvisoFueraDeHorario } from '@/entities/horario'
 import {
   AvisoSolapamiento,
@@ -191,6 +192,8 @@ onBeforeUnmount(() => {
       dismissible
       @dismiss="creadaFueraDeHorario = false"
     />
+
+    <InvitacionNotificaciones />
 
     <div class="dashboard__tabs" role="tablist" aria-label="Secciones del Resumen">
       <button

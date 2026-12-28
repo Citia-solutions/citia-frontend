@@ -6,29 +6,34 @@
 //   (`compartir-enlace-agenda`, tal como está, con su advertencia: F9).
 // - Suscripción: `ver-suscripcion`, solo para el administrador. El permiso lo
 //   decide el backend (403); aquí solo se decide qué se muestra.
+// - Notificaciones: `configurar-notificaciones` (US-05).
 // - Seguridad: `cambiar-contrasena`.
 // - "Contactar soporte" abre el modal de `contactar-soporte`.
 //
-// Las pestañas son estado local (F4): sin rutas hijas ni query; al recargar se
-// vuelve a la primera. Cada pestaña se monta la primera vez que se abre y
+// Las pestañas son estado local (F4): sin rutas hijas; al recargar se vuelve a la
+// primera. La única excepción es la entrada `?pestana=notificaciones` (US-05, la
+// invitación del Resumen): se lee al llegar y sale de la URL. Cada pestaña se monta la primera vez que se abre y
 // después solo se oculta: así el perfil se pide una vez al entrar (F5), la
 // suscripción solo si se mira, y lo escrito no se pierde al cambiar de pestaña.
 import { computed, reactive, ref, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import BaseButton from '@/shared/ui/BaseButton.vue'
 import { useSessionStore } from '@/entities/session'
 import { InformacionPersonal } from '@/features/editar-perfil'
 import { CopiarEnlaceAgenda } from '@/features/compartir-enlace-agenda'
 import { SuscripcionOrganizacion } from '@/features/ver-suscripcion'
+import { ConfigurarNotificaciones } from '@/features/configurar-notificaciones'
 import { CambiarContrasenaForm } from '@/features/cambiar-contrasena'
 import { ContactarSoporteModal } from '@/features/contactar-soporte'
 
-type Pestana = 'personal' | 'suscripcion' | 'seguridad'
+type Pestana = 'personal' | 'suscripcion' | 'notificaciones' | 'seguridad'
 
 const session = useSessionStore()
 
 const pestanas = computed<{ id: Pestana; etiqueta: string }[]>(() => [
   { id: 'personal', etiqueta: 'Información personal' },
   ...(session.isAdmin ? [{ id: 'suscripcion' as const, etiqueta: 'Suscripción' }] : []),
+  { id: 'notificaciones', etiqueta: 'Notificaciones' },
   { id: 'seguridad', etiqueta: 'Seguridad' },
 ])
 
@@ -37,6 +42,7 @@ const activa = ref<Pestana>('personal')
 const visitadas = reactive<Record<Pestana, boolean>>({
   personal: true,
   suscripcion: false,
+  notificaciones: false,
   seguridad: false,
 })
 
@@ -44,6 +50,20 @@ function abrir(pestana: Pestana): void {
   activa.value = pestana
   visitadas[pestana] = true
 }
+
+const route = useRoute()
+const router = useRouter()
+watch(
+  () => route.query.pestana,
+  (valor) => {
+    if (valor === undefined) return
+    if (valor === 'notificaciones') abrir('notificaciones')
+    const query = { ...route.query }
+    delete query.pestana
+    void router.replace({ query, hash: route.hash })
+  },
+  { immediate: true },
+)
 
 // Si la pestaña activa deja de existir (la sesión dejó de ser de un
 // administrador), se vuelve a la primera.
@@ -78,8 +98,8 @@ const soporteAbierto = ref(false)
         <p class="page__subtitle">
           {{
             session.isAdmin
-              ? 'Tus datos, la suscripción de tu organización y tu contraseña.'
-              : 'Tus datos y tu contraseña.'
+              ? 'Tus datos, la suscripción de tu organización, tus notificaciones y tu contraseña.'
+              : 'Tus datos, tus notificaciones y tu contraseña.'
           }}
         </p>
       </div>
@@ -135,6 +155,16 @@ const soporteAbierto = ref(false)
       aria-labelledby="perfil-tab-suscripcion"
     >
       <SuscripcionOrganizacion v-if="visitadas.suscripcion" />
+    </section>
+
+    <section
+      v-show="activa === 'notificaciones'"
+      id="perfil-panel-notificaciones"
+      class="page__panel"
+      role="tabpanel"
+      aria-labelledby="perfil-tab-notificaciones"
+    >
+      <ConfigurarNotificaciones v-if="visitadas.notificaciones" />
     </section>
 
     <section
@@ -227,11 +257,13 @@ const soporteAbierto = ref(false)
   .page__head :deep(.btn) {
     width: 100%;
   }
+  /* Cuatro pestañas no caben en una fila de celular: dos por fila. */
   .page__tabs {
     align-self: stretch;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
   }
   .page__tab {
-    flex: 1;
     padding: 0.5rem 0.4rem;
   }
 }

@@ -8,3 +8,8 @@
 /cita
   Referrer-Policy: no-referrer
   X-Robots-Tag: noindex, nofollow
+
+# Service worker de las notificaciones (US-05): sin caché, para que un cambio
+# llegue en la siguiente visita. El archivo tampoco guarda nada en caché.
+/sw.js
+  Cache-Control: no-cache

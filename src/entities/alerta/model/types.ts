@@ -40,6 +40,11 @@ export interface ResumenAlertas {
   noLeidas: number
   /** Cuándo ocurrió la más reciente, leída o no; null sin alertas. */
   ultimaEn: string | null
+  /**
+   * Cuándo ocurrió la más reciente sin leer de los tipos que suenan (cancelación,
+   * otra hora y solicitud nueva). Un backend anterior a la entrega 2 no la manda.
+   */
+  ultimoAvisoEn?: string | null
 }
 
 /** Qué marcar como leído: unas alertas (hasta 100), o todas hasta un instante (inclusive). */
